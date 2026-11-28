@@ -180,6 +180,17 @@ main{margin-left:max(24vw,230px);padding:16px 18px 60px 0;position:relative}
 .bib{list-style:none;margin:0;padding:0}
 .bib li{padding:7px 0;font-size:15px;line-height:1.35;letter-spacing:0}
 .atel{columns:3 220px;column-gap:4px}
+.room{position:relative;margin:10px 0 0 -14vw;max-width:calc(100% + 14vw)}
+.room img{display:block;width:100%;height:auto;user-select:none}
+.spot{position:absolute;transform:translate(-50%,-50%);width:54px;height:54px;border:0;background:none;padding:0;cursor:pointer}
+.spot .pt{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle,#fff 0 2px,transparent 2.6px),radial-gradient(circle at 50% 50%,#000 0 5px,transparent 5.6px);box-shadow:0 0 0 3px rgba(255,255,255,.85);animation:spot 2.4s ease-in-out infinite}
+@keyframes spot{50%{box-shadow:0 0 0 7px rgba(255,255,255,.55)}}
+.spot .lbl{position:absolute;left:50%;top:calc(50% + 14px);transform:translateX(-50%);white-space:nowrap;font:400 34px/1 Thin,cursive;color:#000;background:rgba(255,255,255,.9);border-radius:30px;padding:2px 12px 6px;opacity:0;transition:opacity .25s;pointer-events:none}
+.spot:hover .lbl,.spot:focus-visible .lbl{opacity:1}
+.spot:focus-visible{outline:1px solid #000;outline-offset:-6px;border-radius:50%}
+.room-note{margin-top:8px}
+@media (prefers-reduced-motion:reduce){.spot .pt{animation:none}}
+@media (max-width:760px){.roomwrap{margin:10px -14px 0;overflow-x:auto;scrollbar-width:none}.roomwrap::-webkit-scrollbar{display:none}.room{margin:0;width:175%;max-width:none}.spot{width:44px;height:44px}.spot .lbl{opacity:1;font-size:26px;padding:1px 8px 4px;top:calc(50% + 12px)}}
 .atel figure{margin:0 0 4px;break-inside:avoid;cursor:zoom-in}
 
 /* lightbox */
@@ -672,13 +683,20 @@ const ROS='......##...##......|....#####.#####....|....#####.#####....|.....####
 const pxSVG=(m,cls)=>{const R=m.split('|'),w=R[0].length,h=R.length;let c='';R.forEach((r,y)=>[...r].forEach((v,x)=>{if(v==='#')c+=`<circle cx="${x+.5}" cy="${y+.5}" r=".36"/>`}));return `<svg class="${cls}" viewBox="0 0 ${w} ${h}" fill="currentColor" aria-hidden="true">${c}</svg>`};
 /* bibliographie non exhaustive */
 const BOOKS=[{k:'b-spiritualites',t:'Spiritualités radicales',a:'Yuna Visentin, éditions divergences'},{k:'b-rester-barbare',t:'Rester barbare',a:'Louisa Yousfi, La fabrique éditions'},{k:'b-grande-methode',t:'La grande méthode',a:'Louisa Yousfi, La fabrique éditions'},{k:'b-femme-rachid',t:'Une femme nommée Rachid',a:'Fatna El Bouih, Fennec'},{k:'b-apres-colonialisme',t:'Après le colonialisme',a:'Arjun Appadurai, Payot'},{k:'b-bord-des-mondes',t:'Au bord des mondes',a:'Mohamed Amer Meziane, Vues de l’Esprit'},{k:'b-manifeste-afro',t:'Le manifeste afro-décolonial',a:'Norman Ajari, Seuil'}];
+/* atelier: objects in the room open the photos that belong to them */
+const SPOTS=[{t:'La cheminée',x:50.9,y:57,k:['031-049','031-050','032-051','033-052']},
+  {t:'La vitrine',x:33.4,y:58,k:['036-057','036-058']},
+  {t:'Le voile',x:67.9,y:57,k:['034-053','034-054','035-055','035-056']},
+  {t:'Le mur',x:81.3,y:42.8,k:['037-059','037-060','038-061','038-062','038-063']},
+  {t:'Le plancher',x:42,y:88,k:['039-064','040-065']}];
 const views={
   'home':()=>`<div class="home"><canvas id="charm" role="img" aria-label="Julia Ben Moussa, signature et breloques"></canvas></div>`,
   'projets':()=>grid(),
   'a-propos':()=>ABOUT,
   'expositions':()=>`<div class="page"></div>`,
   'bibliographie':()=>`<div class="grid books">${BOOKS.map(b=>`<div class="card book" tabindex="0"><img loading="lazy" src="img/${b.k}.png" alt="${esc(b.t)}, ${esc(b.a)}"><span class="ttl"><b>${esc(b.t)}</b><i>${esc(b.a)}</i></span></div>`).join('')}</div>`,
-  'atelier':()=>{gallery=AT.map(([k,c])=>[k,'Documentation d’atelier'+(c?'. '+c:'')]);return `<div class="atel">${AT.map(([k,c],j)=>`<figure data-g="${j}"><img loading="lazy" src="${src(k)}" alt="Documentation d’atelier"></figure>`).join('')}</div><p class="mono" style="margin-top:10px">Documentation d’atelier. Photographies en partie © Toscane Thieffry</p>`},
+  'atelier':()=>`<div class="roomwrap"><div class="room"><img src="img/atelier-room.png" alt="L’atelier de Julia Ben Moussa, une pièce boisée avec une cheminée">${SPOTS.map((p,j)=>`<button class="spot" data-spot="${j}" style="left:${p.x}%;top:${p.y}%" aria-label="${p.t}, ${p.k.length} image${p.k.length>1?'s':''}"><span class="pt" aria-hidden="true"></span><span class="lbl">${p.t}</span></button>`).join('')}</div></div>
+    <p class="mono room-note">Cliquez sur les objets de l’atelier. Sur téléphone, faites glisser la pièce. Photographies en partie © Toscane Thieffry</p>`,
   'contact':()=>`<div class="page"><p class="lnote">Pour une invitation, une exposition, une collaboration ou simplement une question, vous pouvez m’écrire ici.</p>
     <form class="cform post" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
       <input type="hidden" name="form-name" value="contact"><p class="hp"><label>Ne pas remplir <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
@@ -700,7 +718,7 @@ const route=()=>{const h=location.hash.slice(1)||'home';const p=P.find(x=>x.id==
   const key=p?'projets':(views[h]?h:'home');
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===key));
   renderFilters(!!p,p&&p.id);
-  Charm.stop();V.innerHTML=p?project(p):views[key]();if(key==='projets'&&!p)stitchAll();document.body.classList.toggle('is-home',key==='home');if(key==='home')Charm.start(document.getElementById('charm'));Dangle.show(p?'projets':key);Ribbons.stop();if(key==='a-propos'&&!p){Ribbons.start()}
+  Charm.stop();V.innerHTML=p?project(p):views[key]();{const rw=V.querySelector('.roomwrap');if(rw)requestAnimationFrame(()=>rw.scrollLeft=(rw.scrollWidth-rw.clientWidth)*.55)}if(key==='projets'&&!p)stitchAll();document.body.classList.toggle('is-home',key==='home');if(key==='home')Charm.start(document.getElementById('charm'));Dangle.show(p?'projets':key);Ribbons.stop();if(key==='a-propos'&&!p){Ribbons.start()}
   document.title=p?plain(p.t)+' · Julia Ben Moussa':'Julia Ben Moussa';
   window.scrollTo(0,0)};
 addEventListener('hashchange',route);route();
@@ -722,7 +740,8 @@ V.addEventListener('click',e=>{const b=e.target.closest('[data-again]');if(!b)re
 const lb=document.getElementById('lb'),I=document.getElementById('lbI'),C=document.getElementById('lbC'),N=document.getElementById('lbN');let last;
 const show=i=>{cur=(i+gallery.length)%gallery.length;I.src=src(gallery[cur][0]);I.alt=gallery[cur][1];C.textContent=gallery[cur][1];N.textContent=(cur+1)+' / '+gallery.length};
 const close=()=>{lb.classList.remove('open');if(V.querySelector('.gal'))galShow(cur);last&&last.focus&&last.focus()};
-V.addEventListener('click',e=>{const f=e.target.closest('figure[data-g]');if(!f)return;last=f;show(+f.dataset.g);lb.classList.add('open');document.getElementById('lbX').focus()});
+V.addEventListener('click',e=>{const sp=e.target.closest('.spot');if(sp){const p=SPOTS[+sp.dataset.spot];gallery=p.k.map(k=>{const a=AT.find(x=>x[0]===k);return[k,p.t+(a&&a[1]?'. '+a[1]:'')]});last=sp;show(0);lb.classList.add('open');document.getElementById('lbX').focus();return}
+  const f=e.target.closest('figure[data-g]');if(!f)return;last=f;show(+f.dataset.g);lb.classList.add('open');document.getElementById('lbX').focus()});
 document.getElementById('lbX').onclick=close;document.getElementById('lbP').onclick=()=>show(cur-1);document.getElementById('lbNx').onclick=()=>show(cur+1);
 addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
 
