@@ -64,7 +64,9 @@ main{margin-left:max(24vw,230px);padding:16px 18px 60px 0;position:relative}
 .card .ttl b{font:400 clamp(40px,4.2vw,62px)/.95 Thin,cursive;letter-spacing:0;-webkit-text-stroke:0;margin-bottom:4px}
 .card .ttl i{font:500 11px/1.3 "Inter Tight",Arial,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.03em;margin-top:6px}
 .card:hover img,.card.on img{filter:blur(3px) brightness(1.12)}
-.card:hover .ttl,.card.on .ttl{opacity:1}
+.card:hover .ttl,.card.on .ttl,.card.book:focus .ttl{opacity:1}
+.card.book:focus img{filter:blur(3px) brightness(1.12)}
+.card.book{cursor:default}
 .card .ttl:focus-visible{opacity:1;outline:1px solid #000;outline-offset:-4px}
 .viewsw{display:flex;justify-content:flex-end;gap:4px;margin:0 0 10px}
 .viewsw button{width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer;color:#000;opacity:.3}
@@ -212,6 +214,7 @@ input,textarea{cursor:text}
     <a href="#projets" data-v="projets">Projets</a>
     <a href="#expositions" data-v="expositions">Expositions</a>
     <a href="#atelier" data-v="atelier">Atelier</a>
+    <a href="#bibliographie" data-v="bibliographie">Bibliographie non exhaustive</a>
     <a href="#contact" data-v="contact">Contact</a>
   </nav>
   <div class="filt" id="filt"></div>
@@ -471,6 +474,7 @@ const grid=()=>`<div class="viewsw" role="group" aria-label="Affichage"><button 
   ?`<div class="grid">${P.map(p=>`<div class="card" data-id="${p.id}"><img loading="lazy" src="${src(p.img[0][0])}" alt="${esc(p.img[0][1])}"><a class="ttl" href="#${p.id}"><b>${p.t}</b><i>${esc(p.y)}</i></a></div>`).join('')}</div>`
   :`<ul class="names">${P.map(p=>`<li><a href="#${p.id}">${p.t}<span>${esc(p.y)}</span></a></li>`).join('')}</ul>`);
 V.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const touch=matchMedia('(hover:none)').matches;
+  if(c.classList.contains('book')){if(touch){V.querySelectorAll('.card.on').forEach(x=>x!==c&&x.classList.remove('on'));c.classList.toggle('on')}return}
   if(e.target.closest('.ttl')){if(touch&&!c.classList.contains('on')){e.preventDefault();V.querySelectorAll('.card.on').forEach(x=>x.classList.remove('on'));c.classList.add('on')}return}
   if(touch){V.querySelectorAll('.card.on').forEach(x=>x!==c&&x.classList.remove('on'));c.classList.toggle('on')}else location.hash=c.dataset.id});
 V.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;gridMode=b.dataset.mode;try{localStorage.setItem('jbm-grid',gridMode)}catch(err){}V.innerHTML=grid();stitchAll()});
@@ -654,11 +658,14 @@ const Ribbons=(()=>{
 /* cross-stitch flowers, drawn as dots like the rest of the site */
 const ROS='......##...##......|....#####.#####....|....#####.#####....|.....####.####.....|.##..####.####..##.|.####.........####.|#####...#.#...#####|#####..#...#..#####|.####.#.....#.####.|.........#.........|.####.#.....#.####.|#####..#...#..#####|#####...#.#...#####|.####.........####.|.##..####.####..##.|.....####.####.....|....#####.#####....|....#####.#####....|......##...##......',BUD='.#.#.|##.##|..#..|##.##|.#.#.';
 const pxSVG=(m,cls)=>{const R=m.split('|'),w=R[0].length,h=R.length;let c='';R.forEach((r,y)=>[...r].forEach((v,x)=>{if(v==='#')c+=`<circle cx="${x+.5}" cy="${y+.5}" r=".36"/>`}));return `<svg class="${cls}" viewBox="0 0 ${w} ${h}" fill="currentColor" aria-hidden="true">${c}</svg>`};
+/* bibliographie non exhaustive */
+const BOOKS=[{k:'b-spiritualites',t:'Spiritualités radicales',a:'Yuna Visentin, éditions divergences'},{k:'b-rester-barbare',t:'Rester barbare',a:'Louisa Yousfi, La fabrique éditions'},{k:'b-grande-methode',t:'La grande méthode',a:'Louisa Yousfi, La fabrique éditions'}];
 const views={
   'home':()=>`<div class="home"><canvas id="charm" role="img" aria-label="Julia Ben Moussa, signature et breloques"></canvas></div>`,
   'projets':()=>grid(),
   'a-propos':()=>ABOUT,
   'expositions':()=>`<div class="page"></div>`,
+  'bibliographie':()=>`<div class="grid books">${BOOKS.map(b=>`<div class="card book" tabindex="0"><img loading="lazy" src="img/${b.k}.png" alt="${esc(b.t)}, ${esc(b.a)}"><span class="ttl"><b>${esc(b.t)}</b><i>${esc(b.a)}</i></span></div>`).join('')}</div>`,
   'atelier':()=>{gallery=AT.map(([k,c])=>[k,'Documentation d’atelier'+(c?'. '+c:'')]);return `<div class="atel">${AT.map(([k,c],j)=>`<figure data-g="${j}"><img loading="lazy" src="${src(k)}" alt="Documentation d’atelier"></figure>`).join('')}</div><p class="mono" style="margin-top:10px">Documentation d’atelier. Photographies en partie © Toscane Thieffry</p>`},
   'contact':()=>`<div class="page"><p class="lnote">Pour une invitation, une exposition, une collaboration ou simplement une question, vous pouvez m’écrire ici.</p>
     <form class="cform post" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
