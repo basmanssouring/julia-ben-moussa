@@ -174,7 +174,9 @@ main{margin-left:max(24vw,230px);padding:16px 18px 60px 0;position:relative}
 .dl .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #000;font:500 12px/1 "Inter Tight",Arial,sans-serif;text-transform:uppercase;letter-spacing:.03em;background:#fff;color:#000;cursor:pointer}
 .dl .btn.fill{background:#000;color:#fff}
 .dl .btn[aria-disabled=true]{opacity:.4;pointer-events:none}
-.dl .x{align-self:flex-end;background:none;border:0;font:500 12px "Inter Tight",Arial,sans-serif;text-transform:uppercase;cursor:pointer;min-height:44px;padding:0 4px}
+.dl .curtain{position:absolute;left:0;top:0;z-index:3;pointer-events:none}
+.dl .box{touch-action:none}
+.dl .x{position:relative;z-index:4;align-self:flex-end;background:none;border:0;font:500 12px "Inter Tight",Arial,sans-serif;text-transform:uppercase;cursor:pointer;min-height:44px;padding:0 4px}
 @media (max-width:900px){.about{grid-template-columns:1fr}.art{position:relative;height:560px;min-height:0;order:1;margin:24px 0 0}}
 .page{max-width:760px}
 .page p{font-size:19px;line-height:1.32;margin:0 0 .8em}
@@ -600,13 +602,73 @@ async function saveFile(h,note){const name=h.split('/').pop();
   const a=document.createElement('a');a.href=h;a.download=name;document.body.appendChild(a);a.click();a.remove()}
 
 /* CV chooser */
+/* the CV drawer opens behind a lace curtain: pull it aside and hook it to reach the files */
+const Curtain=box=>{const TEX=new Image();TEX.src='img/curtain.png';
+  const cv=document.createElement('canvas');cv.className='curtain';cv.setAttribute('aria-hidden','true');box.appendChild(cv);const ctx=cv.getContext('2d');
+  const lo=document.createElement('canvas'),lc=lo.getContext('2d',{willReadFrequently:true});const G=2.2,C=15,RW=21;
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let W=0,H=0,d=1,P=[],dx=0,dy=0,rod=16,hook=[0,0],grab=null,tied=null,raf=0,on=true,t=0,mouse={x:-1e4,y:-1e4,vx:0,vy:0};
+  const pt=(r,c)=>P[r*C+c];
+  const size=()=>{const b=box.getBoundingClientRect();W=Math.round(b.width);H=Math.round(b.height);d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';
+    hook=[W-16,H*.56];if(!P.length){const L=H-58;dx=(W-24)/(C-1);dy=L/(RW-1);for(let r=0;r<RW;r++)for(let c=0;c<C;c++){const x=12+c*dx,y=rod+r*dy;P.push({x,y,px:x,py:y,r,c})}}};
+  const link=(a,b,rest,stretchOnly)=>{const ddx=b.x-a.x,ddy=b.y-a.y,l=Math.hypot(ddx,ddy)||1;if(stretchOnly&&l<rest)return;
+    const wa=a===grab||a===tied?0:1,wb=b===grab||b===tied?0:1,s=wa+wb;if(!s)return;const k=(l-rest)/l;
+    /* rings on the rod only slide sideways */
+    a.x+=ddx*k*wa/s;if(a.r)a.y+=ddy*k*wa/s;b.x-=ddx*k*wb/s;if(b.r)b.y-=ddy*k*wb/s};
+  const step=()=>{t+=1/60;for(const q of P){if(q===grab){q.px=q.x;q.py=q.y;q.x+=(mouse.x-q.x)*.5;q.y+=(mouse.y-q.y)*.5;continue}if(q===tied){q.x=hook[0];q.y=hook[1];q.px=q.x;q.py=q.y;continue}
+      const vx=(q.x-q.px)*(q.r?.975:.85),vy=(q.y-q.py)*.975;q.px=q.x;q.py=q.y;let fx=.012*Math.sin(t*.9+q.r*.3+q.c*.2),fy=q.r?.32:0;
+      const mx=q.x-mouse.x,my=q.y-mouse.y,m2=mx*mx+my*my;if(!grab&&m2<2500){const mm=Math.sqrt(m2)||1,k=(50-mm)/50;fx+=mx/mm*k*.4+mouse.vx*k*.06;fy+=my/mm*k*.2+mouse.vy*k*.06}
+      if(tied&&q.r===0)fx+=(W-14-q.x)*.035;q.x+=vx+fx;q.y+=vy+fy;if(q.r===0)q.y=rod;q.x=Math.max(4,Math.min(W-4,q.x));if(q.y>H-4)q.y=H-4}
+    mouse.vx*=.8;mouse.vy*=.8;
+    for(let it=0;it<10;it++)for(let r=0;r<RW;r++)for(let c=0;c<C;c++){const q=pt(r,c);if(c<C-1)link(q,pt(r,c+1),dx,true);if(r<RW-1){link(q,pt(r+1,c),dy,false);if(c<C-1)link(q,pt(r+1,c+1),Math.hypot(dx,dy),true)}}};
+  /* draw the lace onto the moving mesh, one triangle at a time, then turn it into dots */
+  const tri=(c,img,x0,y0,x1,y1,x2,y2,u0,v0,u1,v1,u2,v2)=>{c.save();c.beginPath();const cx=(x0+x1+x2)/3,cy=(y0+y1+y2)/3,e=1.0;
+    c.moveTo(cx+(x0-cx)*e,cy+(y0-cy)*e);c.lineTo(cx+(x1-cx)*e,cy+(y1-cy)*e);c.lineTo(cx+(x2-cx)*e,cy+(y2-cy)*e);c.closePath();c.clip();
+    const den=u0*(v1-v2)+u1*(v2-v0)+u2*(v0-v1);if(Math.abs(den)<1e-6){c.restore();return}
+    const a=(x0*(v1-v2)+x1*(v2-v0)+x2*(v0-v1))/den,b=(y0*(v1-v2)+y1*(v2-v0)+y2*(v0-v1))/den,cc=(x0*(u2-u1)+x1*(u0-u2)+x2*(u1-u0))/den,dd=(y0*(u2-u1)+y1*(u0-u2)+y2*(u1-u0))/den,
+      ee=(x0*(u1*v2-u2*v1)+x1*(u2*v0-u0*v2)+x2*(u0*v1-u1*v0))/den,ff=(y0*(u1*v2-u2*v1)+y1*(u2*v0-u0*v2)+y2*(u0*v1-u1*v0))/den;
+    c.transform(a,b,cc,dd,ee,ff);c.drawImage(img,0,0);c.restore()};
+  const quad=(c,img,a,b,e,f,u,v,su,sv)=>{c.save();c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.lineTo(e.x,e.y);c.lineTo(f.x,f.y);c.closePath();c.clip();
+    /* affine fit through three corners, the fourth follows closely enough on a fine mesh */
+    const ax=(b.x-a.x+e.x-f.x)/2/su,ay=(b.y-a.y+e.y-f.y)/2/su,bx=(f.x-a.x+e.x-b.x)/2/sv,by=(f.y-a.y+e.y-b.y)/2/sv;
+    c.transform(ax,ay,bx,by,a.x-ax*u-bx*v,a.y-ay*u-by*v);c.drawImage(img,0,0);c.restore()};
+  const draw=()=>{const lw=Math.ceil(W/G),lh=Math.ceil(H/G);if(lo.width!==lw||lo.height!==lh){lo.width=lw;lo.height=lh}
+    lc.setTransform(1,0,0,1,0,0);lc.clearRect(0,0,lw,lh);
+    ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);
+    /* a pale veil where the curtain hangs, so what is behind reads through it softly */
+    ctx.fillStyle='rgba(255,255,255,.78)';ctx.beginPath();
+    for(let r=0;r<RW-1;r++)for(let c=0;c<C-1;c++){const a=pt(r,c),b=pt(r,c+1),e=pt(r+1,c+1),f=pt(r+1,c);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(e.x,e.y);ctx.lineTo(f.x,f.y);ctx.closePath()}ctx.fill();
+    if(TEX.complete&&TEX.naturalWidth){const tw=TEX.naturalWidth,th=TEX.naturalHeight,su=tw/(C-1),sv=th/(RW-1);lc.setTransform(1/G,0,0,1/G,0,0);
+      for(let r=0;r<RW-1;r++)for(let c=0;c<C-1;c++){const a=pt(r,c),b=pt(r,c+1),e=pt(r+1,c+1),f=pt(r+1,c),u=c*su,v=r*sv;
+        quad(lc,TEX,a,b,e,f,u,v,su,sv)}}
+    /* the rod, and the hook on the side */
+    lc.setTransform(1/G,0,0,1/G,0,0);lc.fillStyle=lc.strokeStyle='#000';lc.lineWidth=2.4;lc.beginPath();lc.moveTo(4,rod-3);lc.lineTo(W-4,rod-3);lc.stroke();
+    lc.lineWidth=2;lc.beginPath();lc.arc(hook[0],hook[1],6,Math.PI*.15,Math.PI*1.85);lc.stroke();lc.beginPath();lc.moveTo(hook[0]+6,hook[1]);lc.lineTo(hook[0]+14,hook[1]);lc.stroke();
+    const img=lc.getImageData(0,0,lw,lh).data;ctx.fillStyle='#111';ctx.beginPath();
+    for(let y=0;y<lh;y++)for(let x=0;x<lw;x++){const a=img[(y*lw+x)*4+3]/255;if(a>.08){const r=.36+Math.min(1,a*1.3)*.72,X=x*G+G/2,Y=y*G+G/2;ctx.moveTo(X+r,Y);ctx.arc(X,Y,r,0,7)}}ctx.fill();
+    if(!tied){ctx.font='500 11px "Inter Tight",Arial,sans-serif';ctx.textAlign='right';ctx.fillStyle='#000';ctx.fillText('TIREZ LE RIDEAU ET ACCROCHEZ-LE',W-14,H-16)}};
+  const loop=()=>{step();draw();if(on)raf=requestAnimationFrame(loop)};
+  const loc=e=>{const b=box.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top+box.scrollTop*0]};
+  const near=(x,y)=>{let best=null,bd=26;for(const q of P){const l=Math.hypot(q.x-x,q.y-y);if(l<bd){bd=l;best=q}}return best};
+  /* tie the curtain back: the edge nearest the hook is gathered onto it */
+  const tie=q=>{tied=q;grab=null;box.classList.add('tied')};
+  const down=e=>{if(e.target.closest('.x')||tied&&e.target.closest('[data-h]'))return;const[x,y]=loc(e),q=near(x,y);if(!q)return;e.preventDefault();e.stopPropagation();if(q===tied)tied=null,box.classList.remove('tied');grab=q;mouse.x=x;mouse.y=y;box.setPointerCapture(e.pointerId)};
+  const move=e=>{const[x,y]=loc(e);if(mouse.x>-1e3){mouse.vx=Math.max(-12,Math.min(12,x-mouse.x));mouse.vy=Math.max(-12,Math.min(12,y-mouse.y))}mouse.x=x;mouse.y=y;box.style.cursor=grab?'grabbing':near(x,y)?'grab':''};
+  const up=()=>{if(!grab)return;const q=grab;grab=null;box.style.cursor='';if(Math.hypot(q.x-hook[0],q.y-hook[1])<40)tie(q)};
+  box.addEventListener('pointerdown',down,true);box.addEventListener('pointermove',move);box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+  box.addEventListener('pointerleave',()=>{if(!grab)mouse.x=mouse.y=-1e4});
+  /* keyboard: reaching a download button ties the curtain back by itself */
+  box.addEventListener('focusin',e=>{if(!tied&&e.target.closest('[data-h]')){tie(pt(RW-1,0))}});
+  size();for(let i=0;i<60;i++)step();
+  if(still){const q=pt(RW-1,0);tie(q);for(let i=0;i<400;i++)step();(TEX.complete?draw():TEX.onload=draw)}else loop();
+  return{stop(){on=false;cancelAnimationFrame(raf)}}};
 const DL=(()=>{const el=document.createElement('div');el.className='dl';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','CV');document.body.appendChild(el);let last=null;
-  const close=()=>{el.classList.remove('open');el.innerHTML='';last&&last.focus&&last.focus()};
+  let cur=null;const close=()=>{cur&&cur.stop();cur=null;el.classList.remove('open');el.innerHTML='';last&&last.focus&&last.focus()};
   addEventListener('keydown',e=>{if(e.key==='Escape'&&el.classList.contains('open'))close()});
   return{open(){last=document.activeElement;
     el.innerHTML=`<div class="veil"></div><div class="box"><button class="x">Fermer ×</button><h2>CV</h2><p>Formation, expositions et résidences.</p>
       <div class="btns"><button class="btn fill" data-h="files/Julia-Ben-Moussa_CV_FR.pdf">Français, PDF</button><button class="btn fill" data-h="files/Julia-Ben-Moussa_CV_EN.pdf">English, PDF</button></div><p class="note kind" aria-live="polite"></p></div>`;
-    el.classList.add('open');el.querySelector('.veil').onclick=close;el.querySelector('.x').onclick=close;el.querySelector('.x').focus();
+    el.classList.add('open');el.querySelector('.veil').onclick=close;el.querySelector('.x').onclick=close;el.querySelector('.x').focus();cur=Curtain(el.querySelector('.box'));
     el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>saveFile(b.dataset.h,t=>el.querySelector('.note').textContent=t))}}})();
 
 /* two things hang in the left column: a strip of old lace (the portfolio) and a key on a plain ribbon (the CV).
