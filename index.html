@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Julia Ben Moussa</title>
+<style>
+/* VOICE  dry, gallery-index, nothing decorative: the photographs of white textile are the only softness
+   IDEA   a printed exhibition index: running clock and date as folio, giant initials as page marks
+   PICTURE the two-column grid of works, each image cropped hard, title under it, tiny typewritten metadata
+   COLOUR pure white, pure black, nothing else
+   TYPE   Inter Tight for nav, clock and titles; IBM Plex Mono for filters and metadata
+   LAYOUT fixed left column (nav, filters, giant B), right column (clock, giant J, grid or project page) */
+@font-face{font-family:"Inter Tight";src:url(fonts/inter-tight-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Inter Tight";src:url(fonts/inter-tight-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0152-0153;font-display:swap}
+@font-face{font-family:"Inter Tight";font-weight:500;src:url(fonts/inter-tight-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Script";src:url(fonts/great-vibes-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Thin";src:url(fonts/monsieur-la-doulaise-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Naskh";src:url(fonts/noto-naskh-arabic-arabic-400-normal.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--bg:#fff;--ink:#000}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.25 "Inter Tight","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.mono{font:500 11px/1.35 "Inter Tight",Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.ar{font-family:Naskh,serif}
+.big{font-size:23px;line-height:1.02;text-transform:uppercase;letter-spacing:-.015em;font-weight:500}
+
+.rail{position:fixed;inset:0 auto 0 0;width:24vw;min-width:230px;padding:14px 18px;display:flex;flex-direction:column}
+.nav{display:flex;flex-direction:column;align-items:flex-start}
+#dangle{position:fixed;left:0;top:0;width:150px;height:300px;pointer-events:none;z-index:4;display:none}
+#dangle.on{display:block}
+@media (max-width:760px){#dangle{display:none!important}}
+.nav a{display:block;padding:0}
+.nav a.on::before{content:"— "}
+.nav a:hover{opacity:.55}
+.filt{margin-top:112px;font:500 12px/1.4 "Inter Tight",Arial,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.filt summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;padding:2px 0;min-height:28px}
+.filt summary::-webkit-details-marker{display:none}
+.filt summary::after{content:"";width:0;height:0;border-left:5px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .2s}
+.filt details[open] summary::after{transform:rotate(90deg)}
+.filt a{display:block;text-decoration:none;padding:1px 0}
+.filt a::before{content:"- "}
+.filt a.on,.filt a:hover{text-decoration:underline;text-underline-offset:2px}
+.filt button:focus-visible,.nav a:focus-visible,.card:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+.letter{font-weight:400;line-height:.8;letter-spacing:-.06em;user-select:none;pointer-events:none}
+.sig{margin-top:auto;display:block;height:min(46vh,480px);position:relative;color:var(--ink)}
+.sig svg{position:absolute;left:0;bottom:0;width:min(46vh,480px);height:auto;transform-origin:left bottom;transform:rotate(-90deg) translateY(100%)}
+.home{height:calc(100vh - 40px);min-height:420px}
+#charm{display:block;width:100%;height:100%;touch-action:pan-y}
+@media (min-width:761px){.is-home #charm{position:fixed;inset:0;width:100vw;height:100vh;z-index:0}.rail{z-index:3}}
+.is-home .sig{visibility:hidden}
+.home img{width:100%;max-width:1200px;height:auto;mix-blend-mode:multiply}
+
+main{margin-left:max(24vw,230px);padding:16px 18px 60px 0;position:relative}
+.top{display:flex;justify-content:flex-end;align-items:flex-start;min-height:clamp(110px,10vw,170px);margin-bottom:6px}
+.top .letter{font-size:clamp(110px,10vw,170px);margin-right:4px}
+.grid{columns:3 220px;column-gap:4px}
+.card{position:relative;display:block;margin:0 0 4px;break-inside:avoid;overflow:hidden;cursor:pointer}
+.card img{display:block;width:100%;height:auto;transition:filter .35s}
+.card .ttl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:14px 16px;text-decoration:none;color:#000;opacity:0;transition:opacity .35s;background:rgba(255,255,255,.38)}
+.card .ttl b{font:400 clamp(40px,4.2vw,62px)/.95 Thin,cursive;letter-spacing:0;-webkit-text-stroke:0;margin-bottom:4px}
+.card .ttl i{font:500 11px/1.3 "Inter Tight",Arial,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.03em;margin-top:6px}
+.card:hover img,.card.on img{filter:blur(3px) brightness(1.12)}
+.card:hover .ttl,.card.on .ttl{opacity:1}
+.card .ttl:focus-visible{opacity:1;outline:1px solid #000;outline-offset:-4px}
+.viewsw{display:flex;justify-content:flex-end;gap:4px;margin:0 0 10px}
+.viewsw button{width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer;color:#000;opacity:.3}
+.viewsw button[aria-pressed=true],.viewsw button:hover{opacity:1}
+.viewsw svg{width:20px;height:20px}
+.viewsw button:focus-visible{outline:1px solid #000}
+.names{list-style:none;margin:0;padding:0;max-width:900px}
+.names li{}
+.names a{display:flex;justify-content:space-between;gap:20px;padding:10px 0;text-decoration:none;font-size:clamp(20px,2.4vw,30px);font-weight:500;letter-spacing:-.02em;line-height:1.1}
+.names a:hover{font-style:italic}.names span{font:500 12px/1.3 "Inter Tight",Arial,sans-serif;text-transform:uppercase;white-space:nowrap;align-self:center}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.empty{padding:40px 0}
+
+/* project page */
+.pj h1{font-size:clamp(30px,4vw,52px);font-weight:500;line-height:1.02;letter-spacing:-.03em;margin:0 0 14px;max-width:18ch}
+.pj h1 .ar{display:block;font-size:.6em;font-weight:400;margin-bottom:6px;text-align:left}
+.pj .meta{max-width:640px;margin-bottom:26px}
+.pj .notes{margin:0 0 30px;padding:0;list-style:none;max-width:640px}
+.pj .notes li{padding:3px 0}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.pics figure{margin:0 0 18px;cursor:zoom-in}
+.pics figure.w{grid-column:1/-1}
+.pics img{width:100%;height:auto}
+.pics figcaption{margin-top:6px}
+.txt{max-width:62ch;margin:24px 0;font-size:14.5px;line-height:1.5;letter-spacing:0}
+.pjgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:40px;align-items:start;max-width:1250px}
+.pjgrid .gal{position:sticky;top:16px;margin:0}
+@media (max-width:900px){.pjgrid{grid-template-columns:1fr}.pjgrid .gal{position:static;margin-top:10px}}
+.txt p{margin:0 0 .9em}
+.poem{white-space:pre-line;font-size:15.5px;line-height:1.45;max-width:46ch;margin:30px 0;letter-spacing:0}
+.gal{max-width:1000px;margin:6px 0 28px}
+.gal .stage{display:block}
+.gal .main{margin:0;cursor:zoom-in;display:flex;justify-content:center;align-items:center;height:min(52vh,480px)}
+.gal .main img{max-width:100%;max-height:100%;object-fit:contain}
+.gal .cap{margin:8px 0 0}
+.gal .notes{margin:10px 0 0;padding:0;list-style:none}
+.gal .notes li{padding:3px 0}
+.gal .nav2{display:flex;justify-content:space-between;margin-top:6px}
+.gal .nav2 button,.lb .tb{background:none;border:0;padding:10px 0;min-height:44px;cursor:pointer;color:#000;font:500 12px/1 "Inter Tight",Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.gal .nav2 button:hover,.lb .tb:hover{text-decoration:underline;text-underline-offset:3px}
+.gal .thumbs{display:flex;gap:6px;overflow-x:auto;margin:10px 0 0;padding-bottom:6px}
+.gal .thumbs button{flex:none;width:64px;height:64px;padding:0;border:1px solid transparent;background:none;cursor:pointer;opacity:.55}
+.gal .thumbs button.on{opacity:1;border-color:#000}
+.gal .thumbs img{width:100%;height:100%;object-fit:cover}
+.lnote{max-width:600px;margin:0 0 30px;font-size:14px}
+.post{position:relative;isolation:isolate;max-width:660px;margin:0 0 70px;container-type:inline-size}
+.post .pw{position:relative;z-index:2;padding:0 17% 17.5cqw;clip-path:inset(-600px -60px 17.5cqw -60px)}
+.post .paper{position:relative;background:#fff;border:1px solid #000;padding:30px 26px 0;transition:transform 1.1s cubic-bezier(.5,0,.75,.25)}
+.post .paper .room{height:47cqw}
+.post .lay{position:absolute;left:0;bottom:0;width:100%;height:auto;display:block;pointer-events:none;user-select:none}
+.post .lay.b{z-index:1}.post .lay.f{z-index:3}
+.post .fld{display:grid;grid-template-columns:86px 1fr;align-items:end;gap:8px;margin:0 0 12px}
+.post .fld>span{font:400 30px/1 Thin,cursive;padding-bottom:1px;white-space:nowrap}
+.post input:not([type=hidden]),.post textarea{font:400 15px/28px "Inter Tight",Arial,sans-serif;color:#000;border:0;border-radius:0;background:transparent;padding:0 2px;width:100%;
+  background-image:radial-gradient(circle,#000 .75px,transparent 1.05px);background-size:5px 4px;background-repeat:repeat-x;background-position:0 100%}
+.post input:not([type=hidden]){height:30px}
+.post .fld.msgf{grid-template-columns:1fr;gap:4px}
+.post textarea{display:block;min-height:168px;resize:vertical;background-repeat:repeat;background-size:5px 28px;background-position:0 13px;background-attachment:local}
+.post input:focus,.post textarea:focus{outline:0;background-color:rgba(0,0,0,.03)}
+.post .send{position:absolute;z-index:4;left:50%;bottom:7cqw;transform:translateX(-50%);background:#fff;border:0;border-radius:40px;padding:6px 20px;min-height:44px;font:400 36px/1 Thin,cursive;color:#000;transition:opacity .3s}
+.post .send:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.post.sent .paper{transform:translateY(var(--dy,600px))}
+.post.sent .send{opacity:0;pointer-events:none}
+.post .after{position:absolute;left:0;right:0;top:100%;min-height:1.4em;margin:14px 0 0;font-size:13px;line-height:1.5}
+.post .after button{background:none;border:0;padding:0;font:inherit;text-decoration:underline;text-underline-offset:3px;color:#000;margin-left:6px}
+.hp{position:absolute;left:-9999px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){.post *{transition-duration:.01s!important;transition-delay:0s!important}}
+@media (max-width:600px){.post .pw{padding:0 12.6% 17.5cqw}.post .paper .room{height:53cqw}.post .paper{padding:20px 12px 0}.post .fld{grid-template-columns:58px 1fr;gap:4px}.post .fld>span{font-size:26px}.post .send{font-size:30px}}
+.orn{width:60px;height:44px;border:0;background:none;padding:0;cursor:pointer;color:#000;display:flex;align-items:center;justify-content:center}
+.orn svg{width:56px;height:40px;overflow:visible;transition:transform .25s}
+.orn:hover svg{transform:scale(1.08)}
+.orn.l svg{transform:scaleX(-1)}.orn.l:hover svg{transform:scaleX(-1) scale(1.08)}
+.orn:focus-visible{outline:1px solid #000}
+@media (max-width:700px){.gal .stage{grid-template-columns:40px minmax(0,1fr) 40px}.orn{width:40px}.orn svg{width:38px}.gal .main{height:46vh}}
+
+/* about, texts */
+.about{position:relative;display:grid;grid-template-columns:minmax(0,560px) minmax(220px,300px);gap:28px;align-items:start;max-width:1200px;padding-top:4px}
+.about .txt2{position:relative;z-index:2;font:400 14px/1.5 "Inter Tight",Arial,sans-serif;letter-spacing:0}
+.about .txt2>p{margin:0 0 .9em}
+.art{position:sticky;top:0;height:100vh;margin-top:-16px;min-height:560px;overflow:hidden}
+.art canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:pan-y}
+#tags{display:none}
+.tip{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .15s;font:400 30px/1 Script,cursive;color:#000;text-shadow:0 0 4px #fff,0 0 4px #fff;white-space:nowrap}
+.tag{pointer-events:auto;position:absolute;left:0;top:0;font:500 10.5px/1 "Inter Tight",Arial,sans-serif;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;background:none;border:0;padding:4px 2px;color:var(--ink);cursor:pointer;will-change:transform}
+.tag.hot,.tag:focus-visible{text-decoration:underline;text-underline-offset:3px;outline:none}
+.dl{position:fixed;inset:0;z-index:30;display:none}
+.dl.open{display:block}
+.dl .veil{position:absolute;inset:0;background:rgba(255,255,255,.7)}
+.dl .box{position:absolute;right:0;top:0;bottom:0;width:min(420px,100%);background:#fff;border-left:1px solid #000;padding:20px 22px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.dl h2{font:400 44px/1 Script,cursive;margin:8px 0 0;letter-spacing:0}
+.dl .kind{font:500 11px/1.3 "Inter Tight",Arial,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.dl p{margin:0;font-size:14px;line-height:1.45}
+.dl img{width:100%;height:auto;border:1px solid #000}
+.dl .btns{display:flex;flex-wrap:wrap;gap:8px}
+.dl .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #000;font:500 12px/1 "Inter Tight",Arial,sans-serif;text-transform:uppercase;letter-spacing:.03em;background:#fff;color:#000;cursor:pointer}
+.dl .btn.fill{background:#000;color:#fff}
+.dl .btn[aria-disabled=true]{opacity:.4;pointer-events:none}
+.dl .x{align-self:flex-end;background:none;border:0;font:500 12px "Inter Tight",Arial,sans-serif;text-transform:uppercase;cursor:pointer;min-height:44px;padding:0 4px}
+@media (max-width:900px){.about{grid-template-columns:1fr}.art{position:relative;height:560px;min-height:0;order:1;margin:24px 0 0}}
+.page{max-width:760px}
+.page p{font-size:19px;line-height:1.32;margin:0 0 .8em}
+.page h2{margin:36px 0 10px}
+.bib{list-style:none;margin:0;padding:0}
+.bib li{padding:7px 0;font-size:15px;line-height:1.35;letter-spacing:0}
+.atel{columns:3 220px;column-gap:4px}
+.atel figure{margin:0 0 4px;break-inside:avoid;cursor:zoom-in}
+
+/* lightbox */
+.lb{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;grid-template-rows:auto 1fr auto;padding:14px 18px}
+.lb.open{display:grid}
+.lb img{max-width:100%;max-height:100%;margin:auto;object-fit:contain;min-height:0}
+.lb .row{display:flex;justify-content:space-between;gap:16px;align-items:center}
+.lb button{all:unset;cursor:pointer;padding:12px 0;min-width:44px}
+.lb .orn{width:60px;height:44px;padding:0}
+.lb button:focus-visible{outline:1px solid var(--ink)}
+
+/* cursor dot */
+.dot{position:fixed;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--ink);pointer-events:none;z-index:30;transform:translate(-50%,-50%);opacity:0;transition:width .2s,height .2s,opacity .2s}
+a,button,summary,label,.card,figure[data-g],.gal .thumbs button,[data-mode],.tag{cursor:pointer}
+input,textarea{cursor:text}
+
+@media (max-height:700px) and (min-width:761px){.sig{height:34vh}.sig svg{width:34vh}}
+@media (max-width:760px){
+  .rail{position:static;width:auto;min-width:0;padding:12px 14px 0}
+  .sig{height:auto;margin-top:18px}.sig svg{position:static;width:100%;transform:none}
+  .home{height:62vh;min-height:320px}
+  .is-home .sig{display:none}
+  .filt{margin-top:14px}.filt details>div{display:flex;flex-wrap:wrap;gap:4px 14px}
+  main{margin-left:0;padding:0 14px 40px}
+  .top{min-height:0;margin:16px 0 10px}
+  .top .letter{font-size:96px}
+  .pics{grid-template-columns:1fr}.grid,.atel{columns:2;column-gap:4px}
+  .big{font-size:21px}
+  .nav{flex-direction:row;flex-wrap:wrap;gap:2px 14px}
+}
+@media (prefers-reduced-motion:reduce){.card img,.dot{transition:none}}
+</style>
+</head>
+<body>
+<aside class="rail">
+  <nav class="nav big" id="nav">
+    <a href="#" data-v="home">Accueil</a>
+    <a href="#a-propos" data-v="a-propos">À propos</a>
+    <a href="#projets" data-v="projets">Projets</a>
+    <a href="#expositions" data-v="expositions">Expositions</a>
+    <a href="#atelier" data-v="atelier">Atelier</a>
+    <a href="#contact" data-v="contact">Contact</a>
+  </nav>
+  <div class="filt" id="filt"></div>
+</aside>
+
+<main>
+  <div id="view"></div>
+</main>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image">
+  <div class="row mono"><span id="lbN"></span><button id="lbX">Fermer</button></div>
+  <img id="lbI" alt="">
+  <div class="row mono"><button id="lbP" class="tb">← Précédente</button><span id="lbC" style="text-align:center"></span><button id="lbNx" class="tb">Suivante →</button></div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="orn" viewBox="0 0 60 40">
+<path d="M31 7C42 7 52 15 58 20C52 25 42 33 31 33C36 27 36 13 31 7Z" fill="currentColor"/>
+<path d="M33 20C25 20 18 12 11 12C5 12 3 18 7 20.5C10.5 22.5 13.5 19 11.5 17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M31 25C24 31 15 34 9 30C6 28 7 25 9.5 25.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+<circle cx="20" cy="5.5" r="2" fill="currentColor"/></symbol></defs></svg>
+<form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="nom"><input name="email"><input name="objet"><textarea name="message"></textarea><input name="bot-field"></form>
+<div class="dot" id="dot" aria-hidden="true" style="display:none"></div>
+<canvas id="dangle" aria-hidden="true"></canvas>
+
+<script>
+{
+/* animated dot-grid signature; chains, drops and key react to the cursor */
+const Charm=(()=>{
+let cv,ctx,layer,raf=0,W=0,H=0,dpr=1,s=1,ox=0,oy=0,t=0,g=3.2,ropes=[],pend,pendL,drops=[],charms=[],anchor=[0,0],mouse={x:-1e4,y:-1e4,vx:0,vy:0},still=false,ro;
+let open=false,beads=[],key=null,drag=null,floorY=600;
+const MED=new Image();MED.src='img/lock.png';
+const KEY=new Image();KEY.src='img/key.png';
+let KL=128,KW=44,KG=17;/* key length, width, grip offset from the bow top (design units) */
+const lo=document.createElement('canvas'),lc=lo.getContext('2d',{willReadFrequently:true});
+const kc=document.createElement('canvas'),kx=kc.getContext('2d',{willReadFrequently:true});
+const D=(x,y)=>[ox+x*s,oy+y*s];
+function rope(ax,ay,bx,by,n,len,pinEnd){const p=[];for(let i=0;i<=n;i++){const k=i/n;let x=ax+(bx-ax)*k,y=ay+(by-ay)*k+Math.sin(k*Math.PI)*len*.25;p.push({x,y,px:x,py:y,pin:i===0||(pinEnd&&i===n)})}return{p,seg:len/n}}
+/* one continuous rosary strand that wraps the whole name three times (unflattened coordinates) */
+const TH0=Math.PI*.5+.42,TURNS=3;
+function SP(th){const u=th-TH0,cx=515+38*Math.sin(u*.41+.3),cy=300+14*Math.sin(u*.53),rx=505+48*Math.sin(u*.47+1),ry=168+34*Math.sin(u*.67+.4),r=-.04+.09*Math.sin(u*.33+.8);
+  return[cx+rx*Math.cos(th)*Math.cos(r)-ry*Math.sin(th)*Math.sin(r),cy+rx*Math.cos(th)*Math.sin(r)+ry*Math.sin(th)*Math.cos(r)]}
+const FL=([x,y])=>[x,300-.05*x+.6*(y-300)];
+function build(){
+  /* the two loose ends of the strand meet at a centre piece, low and left of centre: two tails hang from it */
+  const a=FL(SP(TH0)),b=FL(SP(TH0+TURNS*2*Math.PI));anchor=[(a[0]+b[0])/2,(a[1]+b[1])/2+6];
+  ropes=[];drops=[];charms=[];open=false;beads=[];drag=null;key=null;
+  pend=rope(anchor[0]-11,anchor[1]+8,anchor[0]-11,anchor[1]+138,16,130,false);pend.p[0].pin=true;
+  pendL=rope(anchor[0]+11,anchor[1]+8,anchor[0]+11,anchor[1]+318,36,310,false);pendL.p[0].pin=true;
+}
+/* bead positions along the strand (by angle th), shared by the static drawing and the fall */
+function beadList(){const out=[];let acc=10,n=0,pp=SP(TH0);
+  for(let th=TH0;th<=TH0+TURNS*2*Math.PI-.05;th+=.002){const q=SP(th);acc+=Math.hypot(q[0]-pp[0],q[1]-pp[1]);pp=q;
+    const need=(n%11===10||n%11===0)?31:19;if(acc>=need){acc=0;n++;out.push({th,q,r:n%11===10?7.5:4.8})}}return out}
+function drawSig(){
+  layer=document.createElement('canvas');layer.width=W*dpr;layer.height=H*dpr;
+  const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d');
+  c.setTransform(s,0,0,s,ox,oy);c.strokeStyle=c.fillStyle='#000';c.lineCap='round';
+  c.save();c.translate(0,300);c.transform(1,-.05,0,.6,0,0);c.translate(0,-300);
+  c.font='116px Script';const w=c.measureText('Julia Ben Moussa').width;c.fillText('Julia Ben Moussa',520-w/2,330);
+  if(!open){
+  /* the swirls are rosary strands: a fine chain with beads in decades (ten small, one large) */
+  c.lineWidth=1.5;c.beginPath();
+  for(let th=TH0;th<=TH0+TURNS*2*Math.PI;th+=.004){const[x,y]=SP(th);th===TH0?c.moveTo(x,y):c.lineTo(x,y)}
+  {const a=SP(TH0),b=SP(TH0+TURNS*2*Math.PI),m=[(a[0]+b[0])/2,(a[1]+b[1])/2+10];c.lineTo(m[0],m[1]);c.lineTo(a[0],a[1])}c.stroke();
+  for(const b of beadList()){c.beginPath();c.arc(b.q[0],b.q[1],b.r,0,7);c.fill()}
+  }
+  c.restore();
+  const img=c.getImageData(0,0,W,H).data,L=layer.getContext('2d');L.scale(dpr,dpr);L.fillStyle='#111';
+  g=W<600?2.2:3.2;
+  for(let y=0;y<H;y+=g)for(let x=0;x<W;x+=g){let a=0,n=0;for(let yy=0;yy<g;yy++)for(let xx=0;xx<g;xx++){const X=Math.floor(x+xx),Y=Math.floor(y+yy);if(X<W&&Y<H){a+=img[(Y*W+X)*4+3];n++}}
+    a/=n*255;if(a>.08){const r=.55+Math.min(1,a*1.3)*1.05;L.beginPath();L.arc(x+g/2,y+g/2,r,0,7);L.fill()}}
+}
+/* the keyhole sits in the heart of the padlock at the end of the short tail */
+function lockBase(){const n=pend.p.length,k=open?2:1,e=pend.p[n-k],b=open?pend.p[n-1]:pend.p[n-2];return[e,open?Math.atan2(b.x-e.x,b.y-e.y):Math.atan2(e.x-b.x,e.y-b.y)]}
+function keyhole(){const[e,a]=lockBase();return[e.x+92*Math.sin(a),e.y+92*Math.cos(a),a]}
+const tipDir=k=>[-Math.sin(k.a),Math.cos(k.a)];
+function keyTip(k){const d=tipDir(k);return[k.x+d[0]*(KL-KG),k.y+d[1]*(KL-KG)]}
+function placeKey(){/* lying on the floor, right of the name */
+  if(!key)key={x:0,y:0,a:-Math.PI/2,vy:0,state:'rest',sx:1,sy:1,T:0};
+  if(key.state==='rest'||key.state==='fall'){key.x=Math.min(700,(W-ox)/s-KL-10);key.y=floorY-KW/2+4;key.a=-Math.PI/2;key.state='rest';key.vy=0}}
+function unlock(){if(open)return;open=true;drawSig();
+  /* the strand breaks into loose pieces that fall with their beads */
+  const pts=[];let pp=null;for(let th=TH0;th<=TH0+TURNS*2*Math.PI;th+=.003){const q=FL(SP(th));if(!pp||Math.hypot(q[0]-pp[0],q[1]-pp[1])>=15){pts.push({x:q[0],y:q[1],th});pp=q}}
+  const bl=beadList();let bi=0,i=0;
+  while(i<pts.length-1){const n=Math.min(pts.length-1-i,10+Math.floor(Math.random()*28)),seg=pts.slice(i,i+n+1);i+=n+1;
+    const kick=(Math.random()-.5)*2.4,up=-Math.random()*2;
+    const r={p:seg.map(q=>({x:q.x,y:q.y,px:q.x-kick,py:q.y-up,pin:false})),rest:[],bd:[]};
+    for(let j=1;j<seg.length;j++)r.rest.push(Math.hypot(seg[j].x-seg[j-1].x,seg[j].y-seg[j-1].y));
+    while(bi<bl.length&&bl[bi].th<=seg[seg.length-1].th){let best=0,bd=1e9;seg.forEach((q,j)=>{const d=Math.abs(q.th-bl[bi].th);if(d<bd){bd=d;best=j}});r.bd.push([best,bl[bi].r*.85]);bi++}
+    ropes.push(r)}
+  {const[hx,hy]=keyhole(),n=pend.p.length;pend.rest=Array(n-1).fill(pend.seg).concat([92]);pend.p.push({x:hx,y:hy,px:hx,py:hy,pin:false})}
+  pend.p[0].pin=false;pendL.p[0].pin=false;pend.p[0].px-=.6;pendL.p[0].px+=.6;
+}
+function step(){
+  t+=1/60;const all=[...ropes,pend,pendL,...drops].filter(Boolean);
+  for(const r of all)for(const [i,q] of r.p.entries()){if(q.pin)continue;const vx=(q.x-q.px)*.985,vy=(q.y-q.py)*.985;q.px=q.x;q.py=q.y;
+    let fx=open?0:.035*Math.sin(t*.8+i*.25)+.018*Math.sin(t*2.3+q.y*.02),fy=.28;
+    const dx=q.x-mouse.x,dy=q.y-mouse.y,d2=dx*dx+dy*dy;if(!drag&&d2<8100){const d=Math.sqrt(d2)||1,k=(90-d)/90,f=k*.7;fx+=dx/d*f+mouse.vx*k*.06;fy+=dy/d*f+mouse.vy*k*.06}
+    const sp=Math.hypot(vx+fx,vy+fy),lim=sp>9?9/sp:1;q.x+=(vx+fx)*lim;q.y+=(vy+fy)*lim}
+  mouse.vx*=.8;mouse.vy*=.8;
+  const L0=-ox/s+6,R0=(W-ox)/s-6;
+  for(let it=0;it<14;it++){
+    for(const r of all)for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,df=(d-(r.rest?r.rest[i-1]:r.seg))/d;
+      if(a.pin&&b.pin)continue;if(a.pin){b.x-=dx*df;b.y-=dy*df}else if(b.pin){a.x+=dx*df;a.y+=dy*df}else{a.x+=dx*df/2;a.y+=dy*df/2;b.x-=dx*df/2;b.y-=dy*df/2}}
+    if(open)for(const r of all)for(const q of r.p){const f=r===pend&&q===pend.p[pend.p.length-1]?floorY-38:floorY-4;
+      if(q.y>f){q.y=f;q.px=q.x-(q.x-q.px)*.55}if(q.x<L0)q.x=L0;if(q.x>R0)q.x=R0}}
+  /* loose pieces pile up instead of all lying on one line */
+  if(open){const C=9,grid=new Map(),P=[];for(const r of all)for(const q of r.p){P.push(q);const k=Math.floor(q.x/C)+','+Math.floor(q.y/C);(grid.get(k)||grid.set(k,[]).get(k)).push(q)}
+    for(const q of P){const gx=Math.floor(q.x/C),gy=Math.floor(q.y/C);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const c=grid.get((gx+i)+','+(gy+j));if(!c)continue;
+      for(const o of c){if(o===q)continue;const dx=q.x-o.x,dy=q.y-o.y,d2=dx*dx+dy*dy;if(d2<C*C&&d2>.01){const d=Math.sqrt(d2),m=(C-d)/d*.25;q.x+=dx*m;q.y+=dy*m;o.x-=dx*m;o.y-=dy*m}}}}
+    for(const q of P)if(q.y>floorY-4)q.y=floorY-4}
+  /* the key */
+  if(key){
+    if(key.state==='drag'){const[hx,hy]=keyhole(),aim=Math.atan2(-(hx-key.x),hy-key.y);let da=aim-key.a;da=Math.atan2(Math.sin(da),Math.cos(da));key.a+=da*.18;
+      const d=tipDir(key);key.x=drag.x-d[0]*drag.u;key.y=drag.y-d[1]*drag.u;
+      const[tx,ty]=keyTip(key),dd=tipDir(key),u=Math.max(-50,Math.min(0,(hx-tx)*dd[0]+(hy-ty)*dd[1]));if(Math.hypot(tx+dd[0]*u-hx,ty+dd[1]*u-hy)<26||Math.hypot(tx-hx,ty-hy)<30){key.state='turn';key.T=0;drag=null;cv.style.cursor=''}}
+    else if(key.state==='fall'){key.vy=Math.min(key.vy+.6,18);key.y+=key.vy;let da=(key.a>0?Math.PI/2:-Math.PI/2)-key.a;key.a+=da*.12;
+      if(key.y>=floorY-KW/2+4){key.y=floorY-KW/2+4;key.a=key.a>0?Math.PI/2:-Math.PI/2;key.state='rest';key.vy=0}}
+    else if(key.state==='turn'||key.state==='in'){const[hx,hy,la]=keyhole();key.T+=1/60;
+      /* the key sinks into the keyhole (foreshortened) then turns */
+      const k=Math.min(1,key.T/.35);key.a=-la;key.sy=1-.72*k;key.sx=key.T<.35?1:Math.abs(Math.cos(Math.min(1,(key.T-.35)/.45)*Math.PI*.5))*.9+.1;
+      const d=tipDir(key),ln=(KL-KG)*key.sy;key.x=hx-d[0]*ln;key.y=hy-d[1]*ln;
+      if(key.state==='turn'&&key.T>.85){key.state='in';unlock()}}
+  }
+}
+function draw(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(layer,0,0,W,H);
+  const lw=Math.ceil(W/g),lh=Math.ceil(H/g);if(lo.width!==lw||lo.height!==lh){lo.width=lw;lo.height=lh}
+  lc.setTransform(1,0,0,1,0,0);lc.clearRect(0,0,lw,lh);lc.setTransform(s/g,0,0,s/g,ox/g,oy/g);
+  lc.strokeStyle=lc.fillStyle='#000';lc.lineCap=lc.lineJoin='round';lc.lineWidth=2.6;
+  const line=p=>{lc.beginPath();p.forEach((q,i)=>i?lc.lineTo(q.x,q.y):lc.moveTo(q.x,q.y));lc.stroke()};
+  const tip=(r,k=1)=>{const e=r.p[r.p.length-k],b=r.p[r.p.length-k-1];return[e,Math.atan2(e.x-b.x,e.y-b.y)]};
+  /* loose pieces of the broken strand */
+  if(open){lc.lineWidth=1.5;for(const r of ropes){line(r.p);for(const[j,rr]of r.bd){const q=r.p[j];lc.beginPath();lc.arc(q.x,q.y,rr,0,7);lc.fill()}}}
+  /* centre piece where the strand closes */
+  {const c=open?[pend.p[0].x+11,pend.p[0].y-8]:anchor;lc.beginPath();lc.ellipse(c[0],c[1],7,9,0,0,7);lc.fill()}
+  /* tail with the medal: one large bead, three small, one large */
+  lc.lineWidth=1.5;line(pendL.p);lc.lineWidth=2.6;
+  lc.lineWidth=1.5;line(open?pend.p.slice(0,-1):pend.p);lc.lineWidth=2.6;
+  [[2,7.5],[6,4.8],[8,4.8],[10,4.8],[14,7.5]].forEach(([i,r])=>{const q=pend.p[i];lc.beginPath();lc.arc(q.x,q.y,r,0,7);lc.fill()});
+  {const[e,a]=lockBase();if(MED.complete&&MED.naturalWidth){lc.save();lc.translate(e.x,e.y);lc.rotate(-a);lc.drawImage(MED,-46,-4,92,144);lc.restore()}}
+  /* longer bare tail: small beads, ending in one large bead */
+  pendL.p.forEach((q,i)=>{if(i>1&&i%3===0&&i<pendL.p.length-1){lc.beginPath();lc.arc(q.x,q.y,4.4,0,7);lc.fill()}});
+  {const e=pendL.p[pendL.p.length-1];lc.beginPath();lc.arc(e.x,e.y+4,7.5,0,7);lc.fill()}
+  const img=lc.getImageData(0,0,lw,lh).data;ctx.fillStyle='#111';ctx.beginPath();
+  for(let y=0;y<lh;y++)for(let x=0;x<lw;x++){const a=img[(y*lw+x)*4+3]/255;if(a>.08){const r=.55+Math.min(1,a*1.3)*1.05,X=x*g+g/2,Y=y*g+g/2;ctx.moveTo(X+r,Y);ctx.arc(X,Y,r,0,7)}}
+  ctx.fill();
+  /* the key gets its own finer dot grid so its ornament stays readable */
+  if(key&&KEY.complete&&KEY.naturalWidth){const g2=W<600?1.7:2.1,cx=ox+key.x*s,cy=oy+key.y*s,R2=KL*s*1.05,bx=Math.floor((cx-R2)/g2),by=Math.floor((cy-R2)/g2),bw=Math.ceil(2*R2/g2)+2;
+    if(kc.width!==bw){kc.width=kc.height=bw}kx.setTransform(1,0,0,1,0,0);kx.clearRect(0,0,bw,bw);
+    kx.setTransform(s/g2,0,0,s/g2,ox/g2-bx,oy/g2-by);kx.translate(key.x,key.y);kx.rotate(key.a);kx.scale(key.sx||1,key.sy||1);kx.drawImage(KEY,-KW/2,-KG,KW,KL);
+    const kd=kx.getImageData(0,0,bw,bw).data;ctx.beginPath();
+    for(let y=0;y<bw;y++)for(let x=0;x<bw;x++){const a=kd[(y*bw+x)*4+3]/255;if(a>.1){const r=.4+Math.min(1,a*1.3)*.75,X=(bx+x)*g2+g2/2,Y=(by+y)*g2+g2/2;ctx.moveTo(X+r,Y);ctx.arc(X,Y,r,0,7)}}
+    ctx.fill()}
+}
+function loop(){step();draw();if(!still)raf=requestAnimationFrame(loop)}
+function size(){const r=cv.getBoundingClientRect();W=Math.max(1,Math.round(r.width));H=Math.max(1,Math.round(r.height));dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;
+  s=W<600?W*.96/1120:Math.min(W*.78/1100,H*.8/560);ox=W/2-515*s;oy=H/2-(W<600?350:385)*s;floorY=(H-oy)/s-(W<600?10:24);{const k=W<600?1.45:1;KL=196*k;KW=67*k;KG=26*k}placeKey();drawSig()}
+const toD=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left-ox)/s,(e.clientY-r.top-oy)/s]};
+/* distance from a point to the key's shaft, and where along it */
+function onKey(x,y){if(!key||!(key.state==='rest'||key.state==='fall'))return null;const d=tipDir(key),bx=key.x-d[0]*KG,by=key.y-d[1]*KG,px=x-bx,py=y-by,u=Math.max(0,Math.min(KL,px*d[0]+py*d[1])),qx=bx+d[0]*u-x,qy=by+d[1]*u-y;
+  return Math.hypot(qx,qy)<Math.max(20,26/s)?u-KG:null}
+function onMove(e){const[nx,ny]=toD(e);if(mouse.x>-1e3){mouse.vx=Math.max(-12,Math.min(12,nx-mouse.x));mouse.vy=Math.max(-12,Math.min(12,ny-mouse.y))}mouse.x=nx;mouse.y=ny;
+  if(drag){drag.x=nx;drag.y=ny;cv.style.cursor='grabbing'}else cv.style.cursor=onKey(nx,ny)!==null?'grab':''}
+function onDown(e){const[x,y]=toD(e),u=onKey(x,y);if(u===null)return;e.preventDefault();drag={x,y,u};key.state='drag';key.sx=key.sy=1;try{cv.setPointerCapture(e.pointerId)}catch(_){}}
+function onUp(){if(!drag)return;drag=null;if(key.state==='drag'){key.state='fall';key.vy=0}}
+return{start(el){cv=el;ctx=cv.getContext('2d');still=matchMedia('(prefers-reduced-motion:reduce)').matches;build();
+    const go=()=>{size();if(still){for(let i=0;i<400;i++)step();draw()}else{cancelAnimationFrame(raf);loop()}};
+    (document.fonts?document.fonts.load('128px Script'):Promise.resolve()).then(go,go);
+    ro=new ResizeObserver(()=>{if(cv.isConnected){size();if(still)draw()}});ro.observe(cv);
+    cv.addEventListener('pointermove',onMove);cv.addEventListener('pointerleave',()=>{if(!drag)mouse.x=mouse.y=-1e4});
+    cv.addEventListener('pointerdown',onDown);cv.addEventListener('pointerup',onUp);cv.addEventListener('pointercancel',onUp);
+    cv.addEventListener('touchstart',e=>{const t0=e.touches[0];if(t0){const[x,y]=toD(t0);if(onKey(x,y)!==null)e.preventDefault()}},{passive:false});
+    if(still){/* reduced motion: a click on the key opens the lock directly */cv.addEventListener('click',e=>{const[x,y]=toD(e);if(onKey(x,y)!==null){key.state='in';key.T=1;unlock();for(let i=0;i<600;i++)step();draw()}})}},
+  stop(){cancelAnimationFrame(raf);ro&&ro.disconnect()}};
+})();
+
+const R='<span class="ar" lang="ar" dir="rtl">ربيع</span>';
+const S='<span class="ar" lang="ar" dir="rtl">« صبري بنتي، صبري »</span>';
+const P=[
+{id:'sbri-benti-sbri',t:'Sbri benti, sbri',ar:S,y:'2025',where:'MAD, Bruxelles · Centre Wallonie-Bruxelles, Paris',
+ notes:['Installation, maille, cire, coquillage, dentelle, miroir, coussins, béton, cheveux','Performance réalisée en collaboration avec Harmonie Tilkens','Textes coécrits avec Harmonie Tilkens et Urielle Vissary Thiolier, novembre 2025'],
+ text:[`Le blanc relève d’un geste de pensée où s’impriment, en creux, Casablanca et les formes sensibles d’un deuil emprunté à l’islam. L’installation s’érige comme un seuil, un lieu suspendu entre la disparition et la persistance, entre la perte et la réparation.`,
+ `L’ensemble, entièrement façonné en maille tricotée, forme une structure textile immersive qui conjugue fragilité apparente et puissance latente. Le tricot n’est pas ici une simple surface douce c’est une mémoire vivante, une matière archive, engageant le fil comme médium de résistance et de soin.`,
+ `En écho au titre (Sabrī benti, sabrī, « Patience ma fille, patience »), l'œuvre opère un déplacement du sabr, concept coranique de patience et de résistance lente. Le textile devient outil de réactivation. Par la lenteur du geste, l’accumulation des strates, l’attention portée aux formes marginales du récit, le fil est investi comme matière vivante, capable de récupérer les transmissions rompues, les savoirs étouffés, les héritages colonisés.`,
+ `L'installation agit comme un lieu-récit, une chambre méditative où s’activent les tensions entre patriarcat, mémoire diasporique et violence systémique. Le sol n’est plus support mais surface active, un espace de pensée où chaque forme résiste à l’effacement. Certains éléments sont volontairement dissimulés et ne se révèlent qu’au rythme du regard. Cette dialectique de la présence et de l’absence inscrit l’œuvre entre le visible et l’invisible, entre le dit et l’indicible. Les objets eux-mêmes semblent traversés par des temporalités multiples, survivances incarnées d’une mémoire ancestrale.`,
+ `Ces mots, transmis par la grand-mère et l’arrière-grand-mère, ouvrent un lieu poreux et mouvant, traversé par la collectivité et par une remise en question de la notion occidentale de l’intimité. Dans la maison de la grand-mère, l’espace n’appartenait jamais à un seul corps, la fluidité des chambres et des salons permettait de penser l’intime dans le collectif, et la solitude dans le partage. Les frontières entre le privé et le commun s’effaçaient, et l’intime se déployait non comme possession, mais comme condition de coexistence et de présence partagée.`],
+ img:[['021-035','Sbri benti, sbri (2025), vue de l’installation'],['021-036','Sbri benti, sbri (2025), vue de l’installation'],['022-037','Sbri benti, sbri (2025), maille'],['023-038','Sbri benti, sbri, La Fenêtre (2025), maille, MAD, Bruxelles'],['024-039','Sbri benti, sbri (2025), détail, cire, maille, coquillage, dentelle, miroir, cheveux'],['025-040','Sbri benti, sbri (2025), détail, coussins, maille, béton, cire, cheveux'],['026-041','Détail de l’installation et du tournage, Centre Wallonie-Bruxelles, Paris']]},
+{id:'melody',t:'Melody, screaming, noisy pillow',y:'Résidence et exposition collective',where:'Pièces collaboratives, cabane et mobile',
+ notes:['Textes : Zazie Maroy, Penelope Chapuis, Julia Ben Moussa','Deux alcôves, pièces et fragment de texte'],
+ poem:`« écoutez,
+dans les murs tous les sons résonnent
+(et ils n’ont pas toujours raison) il faut tendre l’oreille (…)
+Amplifier la pièce, farfouiller les coins, distordre les bruits. Tout est déjà là pour le spectacle
+Les notes ramollissent, le ventre tic tac, l’heure creuse approche… »`,
+ text:[`Curieu.x.ses de comprendre nos espaces en les écoutant, on s’est réuni.es durant 2 semaines pour réfléchir collectivement. On a ouvert des questions, depuis notre ensemble autant que depuis chacun.es. Comment se placer, par rapport à nos pratiques, ce qu’on porte, ce qu’on déplace, ce qui résiste. D’où on parle, quels héritages on rejoue, quelles zones aveugles on laisse passer. En écoutant, en ajustant, en se laissant déplacer par ce qui se dit et par ce qui ne se dit pas encore.`,
+ `Cette exposition et cette résidence ont constitué un espace d’analyse des effets de l’architecture coloniale sur les corps, à partir d’une expérience située, celle de la seule personne non blanche au sein du groupe. Cette architecture agit comme un dispositif de pouvoir, produisant des formes de contrainte, de discipline et de rappel à l’ordre, tout en s’édifiant historiquement par l’appropriation et le détournement de matériaux, de formes et d’esthétiques indigènes.`,
+ `Le travail s’est déployé selon une double dynamique. D’une part, une inscription collective à travers la collaboration avec le groupe autour des pièces de la cabane, du mobile et de la fontaine. D’autre part, un geste individuel et critique prenant place dans deux alcôves, où sont installées des pièces et un fragment de texte. En réactivant le caractère historiquement voyeuriste de ces espaces, le dispositif opère un déplacement du regard : les alcôves fonctionnent comme des zones de retrait et de protection, tout en assignant le public à une position de voyeurisme empêché, révélant ainsi les rapports de pouvoir à l’œuvre dans l’acte de regarder.`],
+ img:[['027-042','Melody, screaming, noisy pillow, pièces collaboratives, cabane'],['027-043','Melody, screaming, noisy pillow, mobile'],['028-044','Détail de l’installation, alcôve'],['029-045','Détail de l’installation, alcôve'],['029-046','Détail de l’installation, fragment de texte']]},
+{id:'en-chair-et-en-vain',t:'En chair et en vain',y:'2024',where:'Château Faible, Brasserie Atlas, Bruxelles',
+ notes:['Sans titre (2024), tapisserie, chanvre, textiles, collants, clé, serrure, cheveux, pierre','Sans titre (2024), pièce en couture, chanvre, textiles, coquillages, clé en cire, dimensions variables','Résidence sur une invitation d’Emile Barret'],
+ text:[`« Château Faible » s’empare des souterrains des anciennes Brasseries Atlas pour y élever sa crypte profane, forée aux côtés d’artistes bruxellois.es et marseillais.es. Une résidence d’exploration des galeries de tunnels sur une invitation d’Emile Barret, pour y construire ses propres catacombes, autels païens aux morts anonymes, à celleux dont on se fout, à ce qui demeure. Restent les restes : vers une égalité dans la décomposition, quand les rites séparent.`,
+ `« En chair en vain » mêle décombres, reliques et pièces organiques, vestiges cérémoniels et possessions abandonnées.`,
+ `Une descente à la lueur du reste et de la pure perte, où résonne le cri de Wilhelm, râle impersonnel goofy rythmant les morts inutiles des blockbusters ; là où en jettent les parures des saint.es catacombes, exhumé·es à la Contre-Réforme comme nouveaux objets sacrés, ossements trouvés çà et là, instrumentalisés.`,
+ `Un groupe show comme empreinte d’une existence à être poussière, en vivre et en retourner.`],
+ sig:'Texte de Léa Lefebvre',
+ img:[['018-031','En chair et en vain, vue de l’exposition, Brasserie Atlas'],['018-032','Sans titre (2024), tapisserie, chanvre, textiles, collants, clé, serrure, cheveux, pierre'],['019-033','Sans titre (2024), couture, chanvre, textiles, coquillages, clé en cire']]},
+{id:'sakina',t:'Sakina',y:'2024',where:'Festival Batard, Zinema, Bruxelles',
+ notes:['Collaboration scénographique et création d’un costume pour la performance « Sakina » de Nabil Ennassouh'],
+ img:[['017-029','Sakina, performance de Nabil Ennassouh, costume'],['017-030','Sakina, scénographie']]},
+{id:'deuil',t:'Deuil',y:'2024',where:'Galerie 13 J. Wellens, Bruxelles',
+ notes:['Deuil (2024), installation et rituel, couture, cire, cadre en cuivre et étain, tissus, collants, cheveux, laine, dimensions variables','Sans titre (2024), laine, cire','Sans titre (2024), couture, tissus, collants','Exposition curatée en collaboration avec Hugo Georis'],
+ img:[['016-028','Deuil (2024), installation et rituel'],['015-027','Vue de l’exposition, Galerie 13 J. Wellens'],['015-025','Sans titre (2024), laine, cire'],['015-026','Sans titre (2024), couture, tissus, collants']]},
+{id:'le-textile-ne-rouille-pas',t:'Le textile ne rouille pas',y:'2024',where:'Botanique (Galerie), Bruxelles',
+ notes:['Sans titre (2024), installation, tissus, collants, coquillages, pierre, dimensions variables','Sans titre (2024), couture, collants, tissus, argile, cheveux','Sans titre (2024), tapisserie sur verre, chanvre, textiles, pierre','Sans titre (2024), tapisserie, tissus, laine, pièces en béton, cuivre, étain, clef, miroir, 180 × 90 cm','Sans titre (2024), tapisserie, tissus, collants, coquillages, pierre, béton, aluminium','Sans titre (2024), tapisserie, tissus, dentelles, collants, Bruxelles'],
+ img:[['011-019','Sans titre (2024), installation, tissus, collants, coquillages, pierre'],['012-020','Sans titre (2024), couture, collants, tissus, argile, cheveux'],['012-021','Sans titre (2024), tapisserie sur verre, chanvre, textiles, pierre'],['013-022','Sans titre (2024), tapisserie, béton, cuivre, étain, clef, miroir, 180 × 90 cm'],['014-024','Sans titre (2024), tapisserie, coquillages, pierre, béton, aluminium'],['010-018','Sans titre (2024), tapisserie, tissus, dentelles, collants']]},
+{id:'rabia',t:'Rabia',ar:R,y:'2023–2024',where:'Académie royale des Beaux-Arts et Galerie des Marolles, Bruxelles',
+ notes:['Rabia (2023–2024), livre textile, couture, tissus, dentelle, maille, chanvre, dimensions variables','Exposition en collaboration avec la curatrice Harmonie Tilkens','Rabia (mai 2023), couture, serviette, dentelle, coquillage, Studio CityGate, Bruxelles'],
+ img:[['007-012','Rabia (2023–2024), livre textile, Académie royale des Beaux-Arts'],['006-011','Rabia (2023–2024), livre textile, détail'],['007-014','Rabia, vue de l’exposition'],['008-015','Vue de l’exposition'],['009-016','Rabia (2023–2024), livre textile, Galerie des Marolles'],['009-017','Rabia (2023–2024), détail'],['003-004','Rabia (mai 2023), couture, serviette, dentelle, coquillage, Studio CityGate']]},
+{id:'le-pollen-de-nos-os',t:'Le Pollen de nos os',y:'2022–2023',where:'Montoro Galerie, Bruxelles',
+ notes:['Rabia (2023), tapisserie, tissage, couture, tissus, collants, 160 × 90 cm','Rabia (décembre 2022), tapisserie, tissus, laines, collants','Sans titre (mars 2023), couture, tissus, coquillages, pierre','Sans titre (2022), tapisserie, chanvre','Avec Marine Prunier, Nine Perris, Sabina Sardalova'],
+ text:[`Au-delà de l'exposition, qui peut être considérée comme une forme de commémoration de la collaboration entre tous les atomes qui lui ont donné naissance, il y a en ces murs sa propre existence. Elle permet un espace insulaire révélant les intérêts communs ou intensificateurs à travers chaque composant. Les vibrations terrestres du rez-de-chaussée, situé entre les parallèles des rails de l'Avenue Van Volxem, permettent lors de courts instants un frémissement et un déplacement lent de nombreuses particules. Ce qui est disposé à même cette carnation rougeâtre tente de se diriger vers sa membrane qu'illustrent les rigoles grises.`,
+ `Les œuvres textiles de Julia Ben Moussa absorbent et renvoient les déplacements vers les autres unités. Elles sont comme des supports convalescents sur lesquels nous pouvons nous attarder avant de reprendre la déambulation dans l'espace d'exposition.`,
+ `Le sel de la terre désigne une personne estimée et précieuse, qui apporte du goût et de la valeur à la vie des autres. L'installation de Marine Prunier évoque ce besoin de cristallisation et ses propriétés protectrices pour un corps qu'on souhaite continuer d'alimenter. L'exposition est propice à la culture de nombreux fantômes, ici est instauré un cadre de paix entre les corps et les esprits. S'ensuit alors une sensation de mouvement. Un certain souffle se promène.`,
+ `Les gestes de Nine Perris précisent ce subtil contraste entre des architectures sédentaires et un besoin nomade. Sabina Sardalova nous déballe sa liaison intime avec ces masses rocheuses et leur entassement. Tout cela participe à une existence commune.`],
+ sig:'Texte de Joséphine Wagnier (extrait)',
+ img:[['004-007','Le Pollen de nos os, vue de l’exposition, Montoro Galerie'],['005-009','Rabia (2023), tapisserie, tissage, couture, 160 × 90 cm'],['005-008','Rabia (2023), détail'],['003-006','Rabia (décembre 2022), tapisserie, tissus, laines, collants'],['002-003','Sans titre (mars 2023), couture, tissus, coquillages, pierre'],['006-010','Sans titre (2022), tapisserie, chanvre']]}
+];
+const AT=[['031-049',''],['031-050',''],['032-051',''],['033-052',''],['034-053',''],['034-054',''],['035-055',''],['035-056',''],['036-057',''],['036-058',''],['037-059','© Toscane Thieffry'],['037-060','© Toscane Thieffry'],['038-061','© Toscane Thieffry'],['038-062','© Toscane Thieffry'],['038-063','© Toscane Thieffry'],['039-064',''],['040-065','']];
+const BIB=['Norman Ajari, <i>Le Manifeste afro-décolonial. Le rêve oublié de la politique radicale noire</i>, La Découverte, 2023.','Mohammed Amer Ameziane, <i>Au bord des mondes. Vers une anthropologie métaphysique</i>, Vues de l’Esprit, 2023.','Arjun Appadurai, <i>Après le colonialisme. Les conséquences culturelles de la globalisation</i>, Payot, 2001.','Fatna El Bouih, <i>Une femme nommée Rachid</i>, Tarik Éditions, 2002.','Frantz Fanon, <i>Peau noire, masques blancs</i>, Seuil, 1952.','Frac Méca, <i>Aïta, fragments poétiques d’une scène marocaine</i>, Kulte Éditions, 2025.','Malika Hamidi, <i>Un féminisme musulman, et pourquoi pas ?</i>, La Découverte, 2017.','Walter D. Mignolo, <i>La Désobéissance épistémique. Rhétorique de la modernité, logique de la colonialité et grammaire de la décolonialité</i>, trad. Yasmine Jouhari et Marc Maesschalck, P.I.E. Peter Lang, 2015.','Nedjib Sidi Moussa, <i>Le Spectre du colonialisme</i>, L’Échappée, 2026.','Isabelle Stengers, <i>Résister au désastre</i>, Wildproject, 2019.','Julien Suaudeau et Mame-Fatou Niang, <i>Universalisme</i>, Anamosa, 2022.','Yuna Visentin, <i>Spiritualités radicales</i>, Wildproject, 2022.','Louisa Yousfi, <i>Rester barbare</i>, La Fabrique, 2022.','Louisa Yousfi, <i>La Grande Méthode</i>, La Fabrique, 2025.'];
+
+
+const CAT={'sbri-benti-sbri':['Installation','Performance'],'melody':['Installation','Collaboration'],'pouvoir-des-restes':['Dessin','En cours'],'en-chair-et-en-vain':['Tapisserie','Installation'],'sakina':['Performance','Collaboration'],'deuil':['Installation','Rituel'],'le-textile-ne-rouille-pas':['Tapisserie','Installation'],'rabia':['Livre textile','Tapisserie'],'le-pollen-de-nos-os':['Tapisserie','Installation']};
+const city=p=>(p.where.match(/Bruxelles|Paris/g)||[]).filter((v,i,a)=>a.indexOf(v)===i).join(', ')||'Lieu à préciser';
+const FILTERS=['Tout','Tapisserie','Installation','Livre textile','Performance','Collaboration','Rituel','Dessin','En cours'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const src=k=>`img/i-${k}.jpg`;
+const plain=t=>t.replace(/<[^>]+>/g,'').replace(/[«»]/g,'').trim();
+let filter='Tout',gallery=[],cur=0;
+const V=document.getElementById('view'),F=document.getElementById('filt');
+
+
+/* on a project page, the other works in a fold: open on a computer, closed on a phone */
+const renderFilters=(show,cur)=>{F.innerHTML=show?`<details${matchMedia('(max-width:760px)').matches?'':' open'}><summary>Voir les autres projets</summary><div>${P.filter(p=>p.id!==cur).map(p=>`<a href="#${p.id}">${plain(p.t)}</a>`).join('')}</div></details>`:''};
+
+let gridMode='images';try{gridMode=localStorage.getItem('jbm-grid')||'images'}catch(e){}
+/* titles stitched like a cross-stitch chart: the script is sampled on the grid and each cell becomes a filled square */
+const stitch=cv=>{if(cv.dataset.done)return;const card=cv.closest('.card');const C=4,F=70,maxW=Math.max(60,card.clientWidth-C*6);
+  const m=document.createElement('canvas').getContext('2d');m.font=F+'px Script';
+  const words=cv.dataset.t.split(' '),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(m.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);
+  const lh=F*.95,W=Math.ceil(Math.min(maxW,Math.max(...lines.map(l=>m.measureText(l).width)))/C)*C+C*2,H=Math.ceil((lines.length*lh+F*.35)/C)*C;
+  const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d');c.font=F+'px Script';c.fillStyle='#000';lines.forEach((l,i)=>c.fillText(l,C,F*.78+i*lh));
+  const img=c.getImageData(0,0,W,H).data,d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';const x=cv.getContext('2d');x.scale(d,d);x.fillStyle='#111';
+  for(let y=0;y<H;y+=C)for(let X=0;X<W;X+=C){let a=0,n=0;for(let j=0;j<C;j++)for(let i=0;i<C;i++){a+=img[((y+j)*W+X+i)*4+3];n++}if(a/(n*255)>.2)x.fillRect(X+.6,y+.6,C-1.2,C-1.2)}
+  cv.dataset.done=1};
+const stitchAll=()=>{const go=()=>V.querySelectorAll('.card .ttl canvas').forEach(stitch);(document.fonts?document.fonts.load('70px Script'):Promise.resolve()).then(go,go)};
+const grid=()=>`<div class="viewsw" role="group" aria-label="Affichage"><button data-mode="images" aria-pressed="${gridMode==='images'}" aria-label="Images" title="Images"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="1" y="1" width="8" height="8"/><rect x="11" y="1" width="8" height="8"/><rect x="1" y="11" width="8" height="8"/><rect x="11" y="11" width="8" height="8"/></svg></button><button data-mode="titres" aria-pressed="${gridMode==='titres'}" aria-label="Titres" title="Titres"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="1" y="3" width="18" height="2"/><rect x="1" y="9" width="18" height="2"/><rect x="1" y="15" width="18" height="2"/></svg></button></div>`+(gridMode==='images'
+  ?`<div class="grid">${P.map(p=>`<div class="card" data-id="${p.id}"><img loading="lazy" src="${src(p.img[0][0])}" alt="${esc(p.img[0][1])}"><a class="ttl" href="#${p.id}"><b>${p.t}</b><i>${esc(p.y)}</i></a></div>`).join('')}</div>`
+  :`<ul class="names">${P.map(p=>`<li><a href="#${p.id}">${p.t}<span>${esc(p.y)}</span></a></li>`).join('')}</ul>`);
+V.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const touch=matchMedia('(hover:none)').matches;
+  if(e.target.closest('.ttl')){if(touch&&!c.classList.contains('on')){e.preventDefault();V.querySelectorAll('.card.on').forEach(x=>x.classList.remove('on'));c.classList.add('on')}return}
+  if(touch){V.querySelectorAll('.card.on').forEach(x=>x!==c&&x.classList.remove('on'));c.classList.toggle('on')}else location.hash=c.dataset.id});
+V.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;gridMode=b.dataset.mode;try{localStorage.setItem('jbm-grid',gridMode)}catch(err){}V.innerHTML=grid();stitchAll()});
+
+const project=p=>{gallery=p.img.map(([k,c])=>[k,c]);
+  return `<article class="pj"><div class="pjgrid">
+  <div class="ptext"><h1>${p.ar?p.ar:''}${p.t}</h1>
+  <div class="meta mono"><span>${esc(p.y)}<br>${esc(p.where)}</span><span>${CAT[p.id].join(', ')}</span></div>
+  ${p.poem?`<p class="poem">${esc(p.poem)}</p>`:''}
+  ${p.text?`<div class="txt">${p.text.map(t=>`<p>${esc(t)}</p>`).join('')}${p.sig?`<p class="mono">${esc(p.sig)}</p>`:''}</div>`:''}
+  </div>
+  <section class="gal" aria-label="Images">
+    <figure class="main" data-g="0"><img src="${src(p.img[0][0])}" alt="${esc(p.img[0][1])}"></figure>
+    <div class="nav2"><button data-go="-1">← Précédente</button><span class="n mono" style="align-self:center">1 / ${p.img.length}</span><button data-go="1">Suivante →</button></div>
+    <div class="cap mono"><span class="c">${esc(p.img[0][1])}</span></div>
+    <div class="thumbs">${p.img.map(([k,c],j)=>`<button data-t="${j}" class="${j?'':'on'}" aria-label="${esc(c)}"><img loading="lazy" src="${src(k)}" alt=""></button>`).join('')}</div>
+    <ul class="notes mono">${p.notes.map(n=>`<li>${n}</li>`).join('')}</ul>
+  </section>
+  </div></article>`};
+/* the inline gallery: arrows and thumbnails change the main image; clicking it opens the large view */
+const galShow=j=>{const g=V.querySelector('.gal');if(!g)return;j=(j+gallery.length)%gallery.length;const[k,c]=gallery[j],f=g.querySelector('.main'),im=f.querySelector('img');
+  f.dataset.g=j;im.src=src(k);im.alt=c;g.querySelector('.c').textContent=c;g.querySelector('.n').textContent=(j+1)+' / '+gallery.length;
+  g.querySelectorAll('.thumbs button').forEach((b,i)=>b.classList.toggle('on',i===j));const tb=g.querySelectorAll('.thumbs button')[j];tb&&tb.scrollIntoView({block:'nearest',inline:'nearest'})};
+V.addEventListener('click',e=>{const go=e.target.closest('[data-go]'),th=e.target.closest('[data-t]');const f=V.querySelector('.gal .main');
+  if(go&&f){galShow(+f.dataset.g+ +go.dataset.go)}else if(th){galShow(+th.dataset.t)}});
+addEventListener('keydown',e=>{if(document.getElementById('lb').classList.contains('open'))return;const f=V.querySelector('.gal .main');if(!f)return;
+  if(e.key==='ArrowRight')galShow(+f.dataset.g+1);if(e.key==='ArrowLeft')galShow(+f.dataset.g-1)});
+
+
+const ABOUT=`<div class="about">
+<div class="txt2">
+<p>Diplômée en tapisserie et en knitting design de l’Académie royale des Beaux-Arts de Bruxelles, aujourd’hui en master L.I.E.N.S à l’ERG, Julia Ben Moussa compose des installations qui ont la pâleur du linge, un blanc qui retient le regard avant de laisser voir ce qu’il recouvre. D’abord porté par le deuil, ce blanc s’étend désormais à des structures héritées de la colonisation, où l’artiste franco-marocaine distingue deux présences, un spectre qui réclame d’être nourri et des fantômes qui protègent.</p>
+<p>Artiste franco marocaine, je stratifie la matière comme la pensée. Le textile, la cire et le béton sont des matières vivantes, chargées de mémoire, de silence et les traces d'une histoire coloniale.</p><p>Casablanca, ma ville d'origine, m’accompagne dans mes questionnements pour interroger des manières d'habiter l'espace, de penser les circulations et les modes d’exposition. Là où l’architecture et l’urbanisme colonial et « moderne » cannibalisent l'architecture traditionnelle et imposent un régime de circulation et de visibilité.</p><p>Le Sabr accompagne l'ensemble de ma pratique, la lenteur du geste, l'opacité des matières, l'accumulation des strates deviennent autant de façons de soustraire le travail à l'urgence et à la transparence qu'exige le spectre colonial.</p><p>Je tente de faire de mes dépossessions et de mes transmissions un sanctuaire où la mémoire offre des imaginaires nécessaires pour réinventer et ouvrir, dans le présent, des liens vivants questionnant les logiques de domination.</p><p>Le textile se transforme en une métaphore de la résilience, une matière première à la fois tangible et immatérielle qui s’engage dans la réparation de la transmission perdue. Dans une quête de décolonisation intérieure et de réhabilitation des espaces que j’occupe, le fil reconstitue les fragments égarés, d’un héritage mutilé.</p><p>Je collecte, je fracture, puis je réunis ce qui semblait fragmenté, dans une tentative de protéger ce qui a été perdu, brisé ou effacé.</p><p>Ainsi, la présence et l’absence se côtoient, l'intime, le visible, l’invisible et la protection s’entremêlent.</p>
+</div>
+<div class="art"><canvas id="ribbons"></canvas><span id="tip" class="tip" aria-hidden="true"></span><div class="sr-dl" style="position:absolute;left:-9999px"><a href="files/Julia-Ben-Moussa_Portfolio_FR.pdf">Portfolio (PDF)</a> <a href="files/Julia-Ben-Moussa_CV_FR.pdf">CV FR</a> <a href="files/Julia-Ben-Moussa_CV_EN.pdf">CV EN</a> <a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a></div></div>
+</div>`;
+
+
+/* a short chain with the medal hangs from the active menu item, drawn in the same dot grid as the home rosary */
+const Dangle=(()=>{
+  const cv=document.getElementById('dangle'),ctx=cv.getContext('2d'),lo=document.createElement('canvas'),lc=lo.getContext('2d',{willReadFrequently:true});
+  const MED=new Image();MED.src='img/lock.png';
+  const CW=280,CH=300,AX=70,G=2.2;let raf=0,t=0,P=[],rest=[],M=1,HX=AX,mouse={x:-1e4,y:-1e4,vx:0,vy:0},on=false,key='';
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  /* from the end of the word, a short drape to a hook just clear of the menu column, then the hanging tail */
+  const reset=()=>{P=[];rest=[];const dist=Math.max(1,HX-AX);M=Math.max(1,Math.round(dist/7));
+    for(let i=0;i<=M;i++){const x=AX+dist*i/M,y=4+Math.sin(Math.PI*i/M)*dist*.12;P.push({x,y,px:x,py:y,pin:i===0||i===M});if(i)rest.push(dist*1.12/M)}
+    const n=14,seg=92/n;for(let i=1;i<=n;i++){const y=4+i*seg,x=HX+(still?0:i*2.2);P.push({x,y,px:x-(still?0:i*.35),py:y,pin:false});rest.push(seg)}};
+  const step=()=>{t+=1/60;
+    for(const[i,q]of P.entries()){if(q.pin)continue;const vx=(q.x-q.px)*.982,vy=(q.y-q.py)*.982;q.px=q.x;q.py=q.y;
+      let fx=.02*Math.sin(t*.9+i*.3),fy=.28;const dx=q.x-mouse.x,dy=q.y-mouse.y,d2=dx*dx+dy*dy;
+      if(d2<1600){const d=Math.sqrt(d2)||1,k=(40-d)/40;fx+=dx/d*k*.6+mouse.vx*k*.06;fy+=dy/d*k*.6+mouse.vy*k*.06}
+      q.x+=vx+fx;q.y+=vy+fy}
+    mouse.vx*=.8;mouse.vy*=.8;
+    for(let it=0;it<12;it++)for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,df=(d-rest[i-1])/d;
+      if(a.pin&&b.pin)continue;if(a.pin){b.x-=dx*df;b.y-=dy*df}else if(b.pin){a.x+=dx*df;a.y+=dy*df}else{a.x+=dx*df/2;a.y+=dy*df/2;b.x-=dx*df/2;b.y-=dy*df/2}}};
+  const draw=()=>{const lw=Math.ceil(CW/G),lh=Math.ceil(CH/G);if(lo.width!==lw){lo.width=lw;lo.height=lh}
+    lc.setTransform(1,0,0,1,0,0);lc.clearRect(0,0,lw,lh);lc.setTransform(1/G,0,0,1/G,0,0);lc.fillStyle=lc.strokeStyle='#000';lc.lineCap='round';
+    lc.beginPath();lc.ellipse(AX,4,3.2,4,0,0,7);lc.fill();
+    lc.lineWidth=1;lc.beginPath();P.forEach((q,i)=>i?lc.lineTo(q.x,q.y):lc.moveTo(q.x,q.y));lc.stroke();
+    [[2,3.6],[5,2.4],[7,2.4],[9,2.4],[12,3.6]].forEach(([i,r])=>{const q=P[M+i];lc.beginPath();lc.arc(q.x,q.y,r,0,7);lc.fill()});
+    lc.beginPath();lc.arc(HX,P[M].y,2.6,0,7);lc.fill();
+    const e=P[P.length-1],b=P[P.length-2],a=Math.atan2(e.x-b.x,e.y-b.y);
+    if(MED.complete&&MED.naturalWidth){lc.save();lc.translate(e.x,e.y);lc.rotate(-a);lc.drawImage(MED,-23,-2,46,72);lc.restore()}
+    const img=lc.getImageData(0,0,lw,lh).data,d=Math.min(2,devicePixelRatio||1);
+    ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,CW,CH);ctx.fillStyle='#111';ctx.beginPath();
+    for(let y=0;y<lh;y++)for(let x=0;x<lw;x++){const al=img[(y*lw+x)*4+3]/255;if(al>.08){const r=.38+Math.min(1,al*1.3)*.72,X=x*G+G/2,Y=y*G+G/2;ctx.moveTo(X+r,Y);ctx.arc(X,Y,r,0,7)}}
+    ctx.fill()};
+  const loop=()=>{step();draw();if(on&&!still)raf=requestAnimationFrame(loop)};
+  const place=()=>{const a=document.querySelector('#nav a.on');if(!a||key==='home'){cv.classList.remove('on');return false}
+    const r=a.getBoundingClientRect(),items=[...document.querySelectorAll('#nav a')],below=items.slice(items.indexOf(a)+1);
+    const clear=Math.max(r.right,...below.map(b=>b.getBoundingClientRect().right))+8;HX=AX+(clear-(r.right+3));
+    cv.style.left=(r.right+3-AX)+'px';cv.style.top=(r.top+r.height*.62-4)+'px';cv.classList.add('on');return true};
+  const d=Math.min(2,devicePixelRatio||1);cv.width=CW*d;cv.height=CH*d;cv.style.width=CW+'px';cv.style.height=CH+'px';
+  addEventListener('pointermove',e=>{if(!on)return;const r=cv.getBoundingClientRect(),nx=e.clientX-r.left,ny=e.clientY-r.top;
+    if(mouse.x>-1e3){mouse.vx=Math.max(-10,Math.min(10,nx-mouse.x));mouse.vy=Math.max(-10,Math.min(10,ny-mouse.y))}mouse.x=nx;mouse.y=ny});
+  addEventListener('resize',()=>{if(on){const hx=HX;place();if(hx!==HX)reset()}});
+  return{show(k){const changed=k!==key;key=k;cancelAnimationFrame(raf);const hx=HX;on=place();if(!on)return;
+      if(changed||!P.length||hx!==HX)reset();
+      if(still){for(let i=0;i<300;i++)step();draw()}else loop()}};
+})();
+
+
+/* save a file: inside Claude through the downloads capability, on a normal website through a plain download link */
+async function saveFile(h,note){const name=h.split('/').pop();
+  if(window.claude&&window.claude.use){const ns=await window.claude.use('downloads').catch(()=>null);
+    if(ns){try{note&&note('Préparation…');const blob=await (await fetch(h)).blob();await ns.save({filename:name,data:blob});note&&note('Fichier enregistré')}
+      catch(err){note&&note(err&&err.code==='declined'?'Téléchargement annulé':err&&err.code==='rate_limited'?'Un instant, puis réessayez':'Téléchargement indisponible ici')}return}}
+  const a=document.createElement('a');a.href=h;a.download=name;document.body.appendChild(a);a.click();a.remove()}
+
+/* CV chooser */
+const DL=(()=>{const el=document.createElement('div');el.className='dl';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','CV');document.body.appendChild(el);let last=null;
+  const close=()=>{el.classList.remove('open');el.innerHTML='';last&&last.focus&&last.focus()};
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&el.classList.contains('open'))close()});
+  return{open(){last=document.activeElement;
+    el.innerHTML=`<div class="veil"></div><div class="box"><button class="x">Fermer ×</button><h2>CV</h2><p>Formation, expositions et résidences.</p>
+      <div class="btns"><button class="btn fill" data-h="files/Julia-Ben-Moussa_CV_FR.pdf">Français, PDF</button><button class="btn fill" data-h="files/Julia-Ben-Moussa_CV_EN.pdf">English, PDF</button></div><p class="note kind" aria-live="polite"></p></div>`;
+    el.classList.add('open');el.querySelector('.veil').onclick=close;el.querySelector('.x').onclick=close;el.querySelector('.x').focus();
+    el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>saveFile(b.dataset.h,t=>el.querySelector('.note').textContent=t))}}})();
+
+/* two things hang in the left column: a strip of old lace (the portfolio) and a key on a plain ribbon (the CV).
+   On a computer they come down from above the page and reach the floor; pulled, they lengthen for good and the extra piles on the floor.
+   On a phone they sit whole at the bottom of the page, both ends visible, and do not lengthen. They sway, the cursor brushes them, a short click downloads */
+const Ribbons=(()=>{
+  const lo=document.createElement('canvas'),lc=lo.getContext('2d',{willReadFrequently:true});
+  const LACE=new Image();LACE.src='img/lace.png';
+  /* Julia's Instagram: replace with her profile address */
+  const IG='https://www.instagram.com/';
+  const FLW=58,FLM=(()=>{const m=document.createElement('canvas'),R0='......##...##......|....#####.#####....|....#####.#####....|.....####.####.....|.##..####.####..##.|.####.........####.|#####...#.#...#####|#####..#...#..#####|.####.#.....#.####.|.........#.........|.####.#.....#.####.|#####..#...#..#####|#####...#.#...#####|.####.........####.|.##..####.####..##.|.....####.####.....|....#####.#####....|....#####.#####....|......##...##......'.split('|');m.width=m.height=R0.length*4;const c=m.getContext('2d');c.fillStyle='#000';R0.forEach((r,y)=>[...r].forEach((v,x)=>{if(v==='#'){c.beginPath();c.arc(x*4+2,y*4+2,1.7,0,7);c.fill()}}));return m})();const KEY=new Image();KEY.src='img/key.png';
+  let cv,ctx,tip,raf=0,on=false,t=0,W=0,H=0,d=1,R=[],hot=-1,drag=null,down=null,phone=false,floor=0,mouse={x:-1e4,y:-1e4,vx:0,vy:0};const G=2.4,KW=74;
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const keyH=()=>KEY.naturalWidth?KW*KEY.naturalHeight/KEY.naturalWidth:216;
+  const chain=(x,y0,len,seg,o)=>{const n=Math.max(2,Math.round(len/seg)),sg=len/n,p=[];for(let i=0;i<=n;i++){const y=y0+i*sg;p.push({x,y,px:x,py:y,pin:i===0})}return{p,rest:Array(n).fill(sg),seg0:sg,...o}};
+  /* both come out of one small ring near the top of the column, then part a little: the lace to the left, the key ribbon to the right */
+  let ring=[0,0];
+  const build=()=>{phone=matchMedia('(max-width:900px)').matches;floor=H-3;const cx=Math.round(W*.5);
+    const ry=phone?16:-90,y0=ry+8;ring=phone?[cx,ry]:null;
+    R=[chain(cx,y0,phone?H-y0-30:floor-y0-110,12,{label:'Portfolio',w:phone?88:96,ph:0,off:-34}),chain(cx,y0,Math.max(80,floor-y0-keyH()-(phone?30:60)),10,{label:'CV',w:6,ph:2,off:74}),chain(cx,y0,Math.max(70,(phone?H-y0-FLW-60:floor-y0-FLW-200)),9,{label:'Instagram',w:4,ph:4,off:26})]};
+  const step=()=>{t+=1/60;const kh=keyH();
+    for(const[j,r]of R.entries())for(const[i,q]of r.p.entries()){if(q.pin)continue;
+      if(drag&&drag.r===r&&drag.i===i){let tx=mouse.x,ty=Math.min(mouse.y,floor);const o=r.p[0],reach=r.rest.slice(0,i).reduce((a,b)=>a+b,0)*.97,dx0=tx-o.x,dy0=ty-o.y,dl=Math.hypot(dx0,dy0);
+        if(dl>reach){tx=o.x+dx0/dl*reach;ty=o.y+dy0/dl*reach}q.px=q.x;q.py=q.y;q.x+=(tx-q.x)*.5;q.y+=(ty-q.y)*.5;continue}
+      const vx=(q.x-q.px)*.982,vy=(q.y-q.py)*.982;q.px=q.x;q.py=q.y;
+      let fx=.028*Math.sin(t*.6+i*.12+r.ph)+.011*Math.sin(t*1.7+i*.3+r.ph)+(r.p[0].x+r.off*Math.min(1,i/(r.p.length*.3))-q.x)*.012,fy=.26;
+      const dx=q.x-mouse.x,dy=q.y-mouse.y,d2=dx*dx+dy*dy;if(!drag&&d2<3600){const dd=Math.sqrt(d2)||1,k=(60-dd)/60;fx+=dx/dd*k*.3+mouse.vx*k*.07;fy+=dy/dd*k*.3+mouse.vy*k*.07}
+      const sp=Math.hypot(vx+fx,vy+fy),lim=sp>14?14/sp:1;q.x+=(vx+fx)*lim;q.y+=(vy+fy)*lim;
+      /* the floor: what reaches it stops and drags, so extra length folds into a pile */
+      const fl=i===r.p.length-1&&j>0?floor-(j===1?kh:FLW)-6:floor;if(q.y>fl){q.y=fl;q.px=q.x-(q.x-q.px)*.4;q.x+=Math.sin(i*1.7)*.15}
+      q.x=Math.max(8,Math.min(W-8,q.x))}
+    mouse.vx*=.8;mouse.vy*=.8;
+    for(const r of R){const held=drag&&drag.r===r;
+      const its=22,stiff=1;
+      for(let it=0;it<its;it++)for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy)||1,df=(dd-r.rest[i-1])/dd*stiff;
+        const bh=held&&drag.i===i,ah=held&&drag.i===i-1;
+        if(a.pin||ah){if(!bh){b.x-=dx*df;b.y-=dy*df}}else if(bh){a.x+=dx*df;a.y+=dy*df}else{a.x+=dx*df/2;a.y+=dy*df/2;b.x-=dx*df/2;b.y-=dy*df/2}}}};
+  const draw=()=>{const lw=Math.ceil(W/G),lh=Math.ceil(H/G);if(lo.width!==lw||lo.height!==lh){lo.width=lw;lo.height=lh}
+    lc.setTransform(1,0,0,1,0,0);lc.clearRect(0,0,lw,lh);const base=[1/G,0,0,1/G,0,0];lc.setTransform(...base);lc.fillStyle=lc.strokeStyle='#000';lc.lineCap='round';
+    /* lace: the photographed strip is laid along the chain by length, repeating, so more chain shows more lace rather than stretching it */
+    {const r=R[0],P=r.p,n=P.length-1;if(LACE.complete&&LACE.naturalWidth){const IH=LACE.naturalHeight,k=LACE.naturalWidth/r.w;let c=0;lc.globalAlpha=hot===0||drag&&drag.r===r?1:.92;
+      for(let i=0;i<n;i++){const a=P[i],b=P[i+1],L=Math.hypot(b.x-a.x,b.y-a.y);
+        lc.setTransform(...base);lc.translate(a.x,a.y);lc.rotate(Math.atan2(b.y-a.y,b.x-a.x)-Math.PI/2);
+        /* one slice of lace per link; where the pattern repeats, the slice is drawn in two parts so there is no gap */
+        const g=phone?Math.min(1,c/120):1,wi=r.w*(.1+.9*g*g*(3-2*g));let sy=(c*k)%IH,need=Math.max(1,L*k),dy=0;while(need>.5){const sh=Math.min(need,IH-sy);lc.drawImage(LACE,0,sy,LACE.naturalWidth,sh,-wi/2,dy-1.5,wi,sh/k+3);dy+=sh/k;need-=sh;sy=0}c+=L}
+      lc.globalAlpha=1;lc.setTransform(...base)}}
+    /* key on a plain ribbon; on a phone the ribbon starts with a small loop */
+    {const r=R[1],P=r.p,n=P.length;lc.lineWidth=r.w*(hot===1?1.15:1);lc.lineJoin='round';lc.beginPath();P.forEach((q,i)=>i?lc.lineTo(q.x,q.y):lc.moveTo(q.x,q.y));lc.globalAlpha=.85;lc.stroke();lc.globalAlpha=1;
+     /* the ring both pieces come out of */
+     if(ring){lc.lineWidth=2.6;lc.beginPath();lc.arc(ring[0],ring[1],7.5,0,7);lc.stroke();lc.beginPath();lc.ellipse(ring[0],ring[1]+8,3.2,2.4,0,0,7);lc.fill()}
+     const e=P[n-1],b=P[n-3];lc.lineWidth=2.2;lc.beginPath();lc.ellipse(e.x,e.y+3,6,4,0,0,7);lc.stroke();
+     if(KEY.complete&&KEY.naturalWidth){lc.save();lc.translate(e.x,e.y+5);lc.rotate(-Math.atan2(e.x-b.x,e.y-b.y));lc.drawImage(KEY,-KW/2,0,KW,keyH());lc.restore()}}
+    /* Instagram: a string of pearls ending in a cross-stitch flower */
+    if(R[2]){const r=R[2],P=r.p,n=P.length;lc.lineWidth=1.4;lc.beginPath();P.forEach((q,i)=>i?lc.lineTo(q.x,q.y):lc.moveTo(q.x,q.y));lc.stroke();
+     P.forEach((q,i)=>{if(i>2&&i%2===0&&i<n-1){lc.beginPath();lc.arc(q.x,q.y,hot===2?3.8:3.3,0,7);lc.fill()}});
+     const e=P[n-1],b=P[n-3];lc.lineWidth=2;lc.beginPath();lc.ellipse(e.x,e.y+3,4,3,0,0,7);lc.stroke();
+     lc.save();lc.translate(e.x,e.y+5);lc.rotate(-Math.atan2(e.x-b.x,e.y-b.y));const fw=FLW*(hot===2?1.08:1);lc.drawImage(FLM,-fw/2,0,fw,fw);lc.restore()}
+    const img=lc.getImageData(0,0,lw,lh).data;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);ctx.fillStyle='#111';ctx.beginPath();
+    for(let y=0;y<lh;y++)for(let x=0;x<lw;x++){const a=img[(y*lw+x)*4+3]/255;if(a>.08){const r=.38+Math.min(1,a*1.3)*.72,X=x*G+G/2,Y=y*G+G/2;ctx.moveTo(X+r,Y);ctx.arc(X,Y,r,0,7)}}ctx.fill()};
+  const size=()=>{const r=cv.getBoundingClientRect();const w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));const changed=w!==W||h!==H;W=w;H=h;d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;return changed};
+  const loop=()=>{step();draw();if(on&&!still)raf=requestAnimationFrame(loop)};
+  const pick=(x,y)=>{let best=-1,bi=0,bd=1e9;R.forEach((r,j)=>{const P=r.p;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],vx=b.x-a.x,vy=b.y-a.y,l2=vx*vx+vy*vy||1;let k=((x-a.x)*vx+(y-a.y)*vy)/l2;k=Math.max(0,Math.min(1,k));
+      const dd=Math.hypot(a.x+vx*k-x,a.y+vy*k-y)-Math.max(6,r.w/2);if(dd<8&&dd<bd){bd=dd;best=j;bi=k<.5?i-1:i}}});
+    const e=R[1].p[R[1].p.length-1],kh=keyH();if(Math.abs(x-e.x)<KW/2+4&&y>e.y-6&&y<e.y+kh+8){best=1;bi=R[1].p.length-1}
+    if(R[2]){const f=R[2].p[R[2].p.length-1];if(Math.abs(x-f.x)<FLW/2+4&&y>f.y-4&&y<f.y+FLW+8){best=2;bi=R[2].p.length-1}}
+    return[best,Math.max(1,bi)]};
+  const loc=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  const showTip=e=>{if(hot<0||drag){tip.style.opacity=0;return}const[x,y]=loc(e);tip.textContent=R[hot].label;tip.style.opacity=1;tip.style.transform=`translate(${x+14}px,${y+10}px)`};
+  const mv=e=>{if(!on||!cv)return;const[nx,ny]=loc(e);if(mouse.x>-1e3){mouse.vx=Math.max(-12,Math.min(12,nx-mouse.x));mouse.vy=Math.max(-12,Math.min(12,ny-mouse.y))}mouse.x=nx;mouse.y=ny;
+    if(down&&!drag&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>6){drag={r:R[down.j],i:down.i}}
+    if(e.target===cv||drag){if(!drag)hot=pick(nx,ny)[0];cv.style.cursor=hot>=0||drag?'pointer':''}else hot=-1;showTip(e)};
+  const pd=e=>{const[x,y]=loc(e),[j,i]=pick(x,y);if(j<0)return;down={x:e.clientX,y:e.clientY,j,i};cv.setPointerCapture(e.pointerId)};
+  const pu=()=>{if(!down)return;const was=drag,j=down.j;down=null;drag=null;cv.style.cursor='';
+    if(!was){if(j===0)saveFile('files/Julia-Ben-Moussa_Portfolio_FR.pdf',t=>{tip.textContent=t;tip.style.opacity=1});else if(j===2)window.open(IG,'_blank','noopener');else DL.open()}};
+  addEventListener('pointermove',mv);addEventListener('resize',()=>{if(on&&cv&&size()){build();if(still){for(let i=0;i<400;i++)step()}draw()}});
+  return{start(){cv=document.getElementById('ribbons');tip=document.getElementById('tip');if(!cv)return;ctx=cv.getContext('2d');on=true;W=H=0;size();build();
+      cv.onpointerdown=pd;cv.onpointerup=pu;cv.onpointercancel=()=>{down=null;drag=null};cv.onpointerleave=()=>{hot=-1;tip.style.opacity=0};
+      cv.setAttribute('role','group');cv.setAttribute('aria-label','Portfolio et CV à télécharger, lien vers Instagram');
+      const go=()=>{if(still){for(let i=0;i<400;i++)step();draw();(function l(){if(!on)return;if(down||drag){step();draw()}raf=requestAnimationFrame(l)})()}else{cancelAnimationFrame(raf);loop()}};
+      KEY.complete?go():(KEY.onload=()=>{build();go()},KEY.onerror=go)},
+    stop(){on=false;cancelAnimationFrame(raf);drag=null;down=null}};
+})();
+
+/* cross-stitch flowers, drawn as dots like the rest of the site */
+const ROS='......##...##......|....#####.#####....|....#####.#####....|.....####.####.....|.##..####.####..##.|.####.........####.|#####...#.#...#####|#####..#...#..#####|.####.#.....#.####.|.........#.........|.####.#.....#.####.|#####..#...#..#####|#####...#.#...#####|.####.........####.|.##..####.####..##.|.....####.####.....|....#####.#####....|....#####.#####....|......##...##......',BUD='.#.#.|##.##|..#..|##.##|.#.#.';
+const pxSVG=(m,cls)=>{const R=m.split('|'),w=R[0].length,h=R.length;let c='';R.forEach((r,y)=>[...r].forEach((v,x)=>{if(v==='#')c+=`<circle cx="${x+.5}" cy="${y+.5}" r=".36"/>`}));return `<svg class="${cls}" viewBox="0 0 ${w} ${h}" fill="currentColor" aria-hidden="true">${c}</svg>`};
+const views={
+  'home':()=>`<div class="home"><canvas id="charm" role="img" aria-label="Julia Ben Moussa, signature et breloques"></canvas></div>`,
+  'projets':()=>grid(),
+  'a-propos':()=>ABOUT,
+  'expositions':()=>`<div class="page"></div>`,
+  'atelier':()=>{gallery=AT.map(([k,c])=>[k,'Documentation d’atelier'+(c?'. '+c:'')]);return `<div class="atel">${AT.map(([k,c],j)=>`<figure data-g="${j}"><img loading="lazy" src="${src(k)}" alt="Documentation d’atelier"></figure>`).join('')}</div><p class="mono" style="margin-top:10px">Documentation d’atelier. Photographies en partie © Toscane Thieffry</p>`},
+  'contact':()=>`<div class="page"><p class="lnote">Pour une invitation, une exposition, une collaboration ou simplement une question, vous pouvez m’écrire ici.</p>
+    <form class="cform post" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+      <input type="hidden" name="form-name" value="contact"><p class="hp"><label>Ne pas remplir <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <img class="lay b" src="img/env2-back.png" alt="">
+      <div class="pw"><div class="paper">
+        <label class="fld" for="cf-nom"><span>Nom</span><input id="cf-nom" name="nom" autocomplete="name" required></label>
+        <label class="fld" for="cf-mail"><span>E-mail</span><input id="cf-mail" name="email" type="email" autocomplete="email" required></label>
+        <label class="fld" for="cf-obj"><span>Objet</span><input id="cf-obj" name="objet"></label>
+        <label class="fld msgf" for="cf-msg"><span>Message</span><textarea id="cf-msg" name="message" required></textarea></label>
+        <div class="room"></div>
+      </div></div>
+      <img class="lay f" src="img/env2-front.png" alt="">
+      <button class="send" type="submit">Envoyer</button>
+      <p class="after msg" aria-live="polite"></p>
+    </form></div>`
+};
+
+const route=()=>{const h=location.hash.slice(1)||'home';const p=P.find(x=>x.id===h);
+  const key=p?'projets':(views[h]?h:'home');
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===key));
+  renderFilters(!!p,p&&p.id);
+  Charm.stop();V.innerHTML=p?project(p):views[key]();if(key==='projets'&&!p)stitchAll();document.body.classList.toggle('is-home',key==='home');if(key==='home')Charm.start(document.getElementById('charm'));Dangle.show(p?'projets':key);Ribbons.stop();if(key==='a-propos'&&!p){Ribbons.start()}
+  document.title=p?plain(p.t)+' · Julia Ben Moussa':'Julia Ben Moussa';
+  window.scrollTo(0,0)};
+addEventListener('hashchange',route);route();
+/* contact form: posted to Netlify Forms when the site is online; anywhere else it says so instead of pretending */
+V.addEventListener('submit',async e=>{const f=e.target.closest('.cform');if(!f)return;e.preventDefault();const m=f.querySelector('.msg');
+  const nom=f.nom.value.trim(),mail=f.email.value.trim(),msg=f.message.value.trim();
+  if(!nom||!/^\S+@\S+\.\S+$/.test(mail)||!msg){m.textContent='Merci de remplir votre nom, une adresse e-mail valide et un message.';return}
+  /* the letter slides down into the envelope */
+  const pa=f.querySelector('.paper'),fr=f.querySelector('.lay.f').getBoundingClientRect(),pr=pa.getBoundingClientRect();
+  f.style.setProperty('--dy',Math.ceil(fr.top+fr.height*(278/820)-pr.top)+'px');f.classList.add('sent');m.textContent='';
+  const body=new URLSearchParams(new FormData(f)).toString(),wait=new Promise(r=>setTimeout(r,1200));
+  let ok=false;try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});ok=r.ok}catch(err){}
+  await wait;
+  m.innerHTML=ok?'Votre lettre est partie, merci.<button type="button" data-again>Écrire une autre lettre</button>':'Sur cet aperçu, la lettre ne part pas vraiment. L’envoi fonctionnera sur le site en ligne.<button type="button" data-again>Rouvrir</button>';
+  if(ok)f.reset()});
+V.addEventListener('click',e=>{const b=e.target.closest('[data-again]');if(!b)return;const f=b.closest('.cform');f.classList.remove('sent');f.querySelector('.msg').textContent='';setTimeout(()=>f.nom.focus(),900)});
+
+/* lightbox */
+const lb=document.getElementById('lb'),I=document.getElementById('lbI'),C=document.getElementById('lbC'),N=document.getElementById('lbN');let last;
+const show=i=>{cur=(i+gallery.length)%gallery.length;I.src=src(gallery[cur][0]);I.alt=gallery[cur][1];C.textContent=gallery[cur][1];N.textContent=(cur+1)+' / '+gallery.length};
+const close=()=>{lb.classList.remove('open');if(V.querySelector('.gal'))galShow(cur);last&&last.focus&&last.focus()};
+V.addEventListener('click',e=>{const f=e.target.closest('figure[data-g]');if(!f)return;last=f;show(+f.dataset.g);lb.classList.add('open');document.getElementById('lbX').focus()});
+document.getElementById('lbX').onclick=close;document.getElementById('lbP').onclick=()=>show(cur-1);document.getElementById('lbNx').onclick=()=>show(cur+1);
+addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+
+/* scissors cursor: closed to point, open over anything clickable (CSS) */
+}
+</script>
+</body>
+</html>
