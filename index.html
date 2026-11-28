@@ -67,6 +67,8 @@ main{margin-left:max(24vw,230px);padding:16px 18px 60px 0;position:relative}
 .card:hover .ttl,.card.on .ttl,.card.book:focus .ttl{opacity:1}
 .card.book:focus img{filter:blur(3px) brightness(1.12)}
 .card.book{cursor:default}
+@media (min-width:901px){.about.bib{grid-template-columns:minmax(0,620px) minmax(220px,300px)}}
+.bib .grid.books{max-width:none}
 .grid.books{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;max-width:880px}
 .books .card{margin:0;aspect-ratio:400/616}
 .books .card img{width:100%;height:100%;object-fit:cover}
@@ -708,6 +710,57 @@ const Expo={init(){const room=V.querySelector('.expo');if(!room)return;const key
   const up=()=>{if(!drag)return;drag=null;key.classList.remove('drag')};key.addEventListener('pointerup',up);key.addEventListener('pointercancel',up);
   key.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
   room.querySelector('.reclose').addEventListener('click',()=>{room.classList.remove('open');key.classList.remove('in');key.disabled=false;key.style.left=key.style.top='';key.style.removeProperty('--a');key.focus()})}};
+/* bibliographie: a shell and a small book hang on chains; the book's tassel threads move */
+const Hang=(()=>{
+  const lo=document.createElement('canvas'),lc=lo.getContext('2d',{willReadFrequently:true});const G=2;
+  const IM={shell:new Image(),book:new Image()};IM.shell.src='img/ch-shell.png';IM.book.src='img/ch-book.png';
+  /* where each picture hangs from, and where the tassel leaves the book (fractions of the picture) */
+  const SPEC={shell:{h:175,ax:.69,ay:.06},book:{h:165,ax:.58,ay:.03,tx:.665,ty:.99}};
+  let cv,ctx,raf=0,on=false,t=0,W=0,H=0,d=1,R=[],T=[],drag=null,mouse={x:-1e4,y:-1e4,vx:0,vy:0};
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const chain=(x,y0,len,seg,o)=>{const n=Math.max(2,Math.round(len/seg)),p=[];for(let i=0;i<=n;i++)p.push({x,y:y0+i*len/n,px:x,py:y0+i*len/n,pin:i===0});return{p,rest:len/n,...o}};
+  const frame=r=>{const P=r.p,e=P[P.length-1],b=P[P.length-3];return[e,Math.atan2(e.x-b.x,e.y-b.y)]};
+  /* a point of the picture (fractions) in canvas coordinates */
+  const at=(r,fx,fy)=>{const[e,a]=frame(r),S=SPEC[r.k],w=S.h*(IM[r.k].naturalWidth/IM[r.k].naturalHeight||.75),lx=(fx-S.ax)*w,ly=(fy-S.ay)*S.h,c=Math.cos(-a),s=Math.sin(-a);return[e.x+lx*c-ly*s,e.y+lx*s+ly*c]};
+  const build=()=>{const phone=matchMedia('(max-width:900px)').matches,cx=W*.5,y0=phone?-10:-80;
+    R=[chain(cx-18,y0,(phone?H*.38:H*.42)-y0,9,{k:'shell',ph:0}),chain(cx+82,y0,(phone?H*.2:H*.24)-y0,9,{k:'book',ph:1.7})];
+    T=[];const[rx,ry]=at(R[1],SPEC.book.tx,SPEC.book.ty);for(let i=0;i<20;i++){const off=(i-9.5)*.6,n=11,p=[];for(let j=0;j<=n;j++)p.push({x:rx+off,y:ry+j*9,px:rx+off,py:ry+j*9});T.push({p,off,rest:8+((i*7)%5)*.9})}};
+  const step=()=>{t+=1/60;
+    for(const r of R)for(const[i,q]of r.p.entries()){if(q.pin)continue;if(drag&&drag.r===r&&i===r.p.length-1){q.px=q.x;q.py=q.y;q.x+=(mouse.x-q.x)*.35;q.y+=(mouse.y-q.y)*.35;continue}
+      const vx=(q.x-q.px)*.985,vy=(q.y-q.py)*.985;q.px=q.x;q.py=q.y;let fx=.03*Math.sin(t*.7+i*.15+r.ph),fy=.3;
+      const dx=q.x-mouse.x,dy=q.y-mouse.y,d2=dx*dx+dy*dy;if(!drag&&d2<4900){const dd=Math.sqrt(d2)||1,k=(70-dd)/70;fx+=dx/dd*k*.35+mouse.vx*k*.08;fy+=dy/dd*k*.35+mouse.vy*k*.08}
+      q.x+=vx+fx;q.y+=vy+fy}
+    for(let it=0;it<18;it++)for(const r of R)for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy)||1,df=(dd-r.rest)/dd;
+      const bh=drag&&drag.r===r&&i===r.p.length-1;if(a.pin){if(!bh){b.x-=dx*df;b.y-=dy*df}}else if(bh){a.x+=dx*df;a.y+=dy*df}else{a.x+=dx*df/2;a.y+=dy*df/2;b.x-=dx*df/2;b.y-=dy*df/2}}
+    /* tassel threads: rooted under the book, free below, swayed by the cursor */
+    const[rx,ry]=at(R[1],SPEC.book.tx,SPEC.book.ty);
+    for(const s of T){s.p[0].x=rx+s.off;s.p[0].y=ry;for(let j=1;j<s.p.length;j++){const q=s.p[j],vx=(q.x-q.px)*.95,vy=(q.y-q.py)*.95;q.px=q.x;q.py=q.y;
+        let fx=.02*Math.sin(t*1.3+j*.4+s.off)+s.off*.0011*j,fy=.26;const dx=q.x-mouse.x,dy=q.y-mouse.y,d2=dx*dx+dy*dy;if(d2<3600){const dd=Math.sqrt(d2)||1,k=(60-dd)/60;fx+=dx/dd*k*.6+mouse.vx*k*.12;fy+=dy/dd*k*.3+mouse.vy*k*.12}
+        q.x+=vx+fx;q.y+=vy+fy}
+      for(let it=0;it<6;it++)for(let j=1;j<s.p.length;j++){const a=s.p[j-1],b=s.p[j],dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy)||1,df=(dd-s.rest)/dd;if(j===1){b.x-=dx*df;b.y-=dy*df}else{a.x+=dx*df/2;a.y+=dy*df/2;b.x-=dx*df/2;b.y-=dy*df/2}}}
+    mouse.vx*=.8;mouse.vy*=.8};
+  const draw=()=>{const lw=Math.ceil(W/G),lh=Math.ceil(H/G);if(lo.width!==lw||lo.height!==lh){lo.width=lw;lo.height=lh}
+    lc.setTransform(1,0,0,1,0,0);lc.clearRect(0,0,lw,lh);lc.setTransform(1/G,0,0,1/G,0,0);lc.fillStyle=lc.strokeStyle='#000';lc.lineCap=lc.lineJoin='round';
+    for(const r of R){const P=r.p;lc.lineWidth=1.3;lc.beginPath();P.forEach((q,i)=>i?lc.lineTo(q.x,q.y):lc.moveTo(q.x,q.y));lc.stroke();
+      P.forEach((q,i)=>{if(i%2===0){lc.beginPath();lc.arc(q.x,q.y,2.2,0,7);lc.fill()}});
+      const im=IM[r.k];if(im.complete&&im.naturalWidth){const[e,a]=frame(r),S=SPEC[r.k],w=S.h*im.naturalWidth/im.naturalHeight;lc.save();lc.translate(e.x,e.y);lc.rotate(-a);lc.drawImage(im,-S.ax*w,-S.ay*S.h,w,S.h);lc.restore()}}
+    lc.lineWidth=1.4;for(const s of T){lc.beginPath();s.p.forEach((q,i)=>i?lc.lineTo(q.x,q.y):lc.moveTo(q.x,q.y));lc.stroke()}
+    const img=lc.getImageData(0,0,lw,lh).data;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);ctx.fillStyle='#111';ctx.beginPath();
+    for(let y=0;y<lh;y++)for(let x=0;x<lw;x++){const a=img[(y*lw+x)*4+3]/255;if(a>.08){const r=.38+Math.min(1,a*1.3)*.72,X=x*G+G/2,Y=y*G+G/2;ctx.moveTo(X+r,Y);ctx.arc(X,Y,r,0,7)}}ctx.fill()};
+  const size=()=>{const r=cv.getBoundingClientRect();const w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height)),ch=w!==W||h!==H;W=w;H=h;d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;return ch};
+  const loop=()=>{step();draw();if(on&&!still)raf=requestAnimationFrame(loop)};
+  const loc=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  const pick=(x,y)=>{for(const r of R){const[e]=frame(r),S=SPEC[r.k],[cx,cy]=at(r,.5,.5);if(Math.hypot(x-cx,y-cy)<S.h*.45||Math.hypot(x-e.x,y-e.y)<20)return r}return null};
+  const mv=e=>{if(!on||!cv)return;const[nx,ny]=loc(e);if(mouse.x>-1e3){mouse.vx=Math.max(-12,Math.min(12,nx-mouse.x));mouse.vy=Math.max(-12,Math.min(12,ny-mouse.y))}mouse.x=nx;mouse.y=ny;
+    if(e.target===cv)cv.style.cursor=drag?'grabbing':pick(nx,ny)?'grab':''};
+  addEventListener('pointermove',mv);addEventListener('resize',()=>{if(on&&cv&&size()){build();draw()}});
+  return{start(){cv=document.getElementById('charms2');if(!cv)return;ctx=cv.getContext('2d');on=true;W=H=0;size();build();
+      cv.onpointerdown=e=>{const[x,y]=loc(e),r=pick(x,y);if(!r)return;e.preventDefault();mouse.x=x;mouse.y=y;drag={r};cv.setPointerCapture(e.pointerId)};
+      cv.onpointerup=cv.onpointercancel=()=>{drag=null;cv.style.cursor=''};cv.onpointerleave=()=>{if(!drag)mouse.x=mouse.y=-1e4};
+      const go=()=>{build();for(let i=0;i<200;i++)step();if(still){draw();return}cancelAnimationFrame(raf);loop()};
+      Promise.all(Object.values(IM).map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r}))).then(go)},
+    stop(){on=false;cancelAnimationFrame(raf);drag=null}};
+})();
 const views={
   'home':()=>`<div class="home"><canvas id="charm" role="img" aria-label="Julia Ben Moussa, signature et breloques"></canvas></div>`,
   'projets':()=>grid(),
@@ -717,7 +770,7 @@ const views={
     <button class="keyx" type="button" aria-label="Clé : glisser jusqu’au cadenas de la cheminée, ou appuyer sur Entrée pour ouvrir"><img src="img/key-dots.png" alt=""></button>
     <div class="expo-msg" aria-live="polite"><b>Expositions</b><span class="mono">Site en construction</span><button type="button" class="mono reclose">Refermer la cheminée</button></div>
   </div></div><p class="mono room-note">Prenez la clé et ouvrez la cheminée.</p>`,
-  'bibliographie':()=>`<div class="grid books">${BOOKS.map(b=>`<div class="card book" tabindex="0"><img loading="lazy" src="img/${b.k}.png" alt="${esc(b.t)}, ${esc(b.a)}"><span class="ttl"><b>${esc(b.t)}</b><i>${esc(b.a)}</i></span></div>`).join('')}</div>`,
+  'bibliographie':()=>`<div class="about bib"><div class="bibcol"><div class="grid books">${BOOKS.map(b=>`<div class="card book" tabindex="0"><img loading="lazy" src="img/${b.k}.png" alt="${esc(b.t)}, ${esc(b.a)}"><span class="ttl"><b>${esc(b.t)}</b><i>${esc(b.a)}</i></span></div>`).join('')}</div></div><div class="art"><canvas id="charms2" aria-hidden="true"></canvas></div></div>`,
   'atelier':()=>{gallery=AT.map(([k,c])=>[k,'Documentation d’atelier'+(c?'. '+c:'')]);return `<div class="atel">${AT.map(([k,c],j)=>`<figure data-g="${j}"><img loading="lazy" src="${src(k)}" alt="Documentation d’atelier"></figure>`).join('')}</div><p class="mono" style="margin-top:10px">Documentation d’atelier. Photographies en partie © Toscane Thieffry</p>`},
   'contact':()=>`<div class="page"><p class="lnote">Pour une invitation, une exposition, une collaboration ou simplement une question, vous pouvez m’écrire ici.</p>
     <form class="cform post" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
@@ -740,7 +793,7 @@ const route=()=>{const h=location.hash.slice(1)||'home';const p=P.find(x=>x.id==
   const key=p?'projets':(views[h]?h:'home');
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===key));
   renderFilters(!!p,p&&p.id);
-  Charm.stop();V.innerHTML=p?project(p):views[key]();{const rw=V.querySelector('.roomwrap');if(rw){const c=()=>{rw.scrollLeft=rw.scrollWidth*.509-rw.clientWidth/2};const im=rw.querySelector('img');im.complete?requestAnimationFrame(c):im.addEventListener('load',c,{once:true})}}Expo.init();if(key==='projets'&&!p)stitchAll();document.body.classList.toggle('is-home',key==='home');if(key==='home')Charm.start(document.getElementById('charm'));Dangle.show(p?'projets':key);Ribbons.stop();if(key==='a-propos'&&!p){Ribbons.start()}
+  Charm.stop();V.innerHTML=p?project(p):views[key]();{const rw=V.querySelector('.roomwrap');if(rw){const c=()=>{rw.scrollLeft=rw.scrollWidth*.509-rw.clientWidth/2};const im=rw.querySelector('img');im.complete?requestAnimationFrame(c):im.addEventListener('load',c,{once:true})}}Expo.init();if(key==='projets'&&!p)stitchAll();document.body.classList.toggle('is-home',key==='home');if(key==='home')Charm.start(document.getElementById('charm'));Dangle.show(p?'projets':key);Ribbons.stop();if(key==='a-propos'&&!p){Ribbons.start()}Hang.stop();if(key==='bibliographie'&&!p)Hang.start();
   document.title=p?plain(p.t)+' · Julia Ben Moussa':'Julia Ben Moussa';
   window.scrollTo(0,0)};
 addEventListener('hashchange',route);route();
