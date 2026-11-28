@@ -67,6 +67,13 @@ main{margin-left:max(24vw,230px);padding:16px 18px 60px 0;position:relative}
 .card:hover .ttl,.card.on .ttl,.card.book:focus .ttl{opacity:1}
 .card.book:focus img{filter:blur(3px) brightness(1.12)}
 .card.book{cursor:default}
+.grid.books{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;max-width:880px}
+.books .card{margin:0;aspect-ratio:400/616}
+.books .card img{width:100%;height:100%;object-fit:cover}
+.books .card .ttl{padding:10px 10px}
+.books .card .ttl b{font-size:clamp(26px,2.3vw,34px)}
+.books .card .ttl i{font-size:10px}
+@media (max-width:760px){.grid.books{grid-template-columns:repeat(3,1fr);gap:8px}.books .card .ttl b{font-size:22px}.books .card .ttl i{font-size:9px}}
 .card .ttl:focus-visible{opacity:1;outline:1px solid #000;outline-offset:-4px}
 .viewsw{display:flex;justify-content:flex-end;gap:4px;margin:0 0 10px}
 .viewsw button{width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer;color:#000;opacity:.3}
@@ -659,7 +666,7 @@ const Ribbons=(()=>{
 const ROS='......##...##......|....#####.#####....|....#####.#####....|.....####.####.....|.##..####.####..##.|.####.........####.|#####...#.#...#####|#####..#...#..#####|.####.#.....#.####.|.........#.........|.####.#.....#.####.|#####..#...#..#####|#####...#.#...#####|.####.........####.|.##..####.####..##.|.....####.####.....|....#####.#####....|....#####.#####....|......##...##......',BUD='.#.#.|##.##|..#..|##.##|.#.#.';
 const pxSVG=(m,cls)=>{const R=m.split('|'),w=R[0].length,h=R.length;let c='';R.forEach((r,y)=>[...r].forEach((v,x)=>{if(v==='#')c+=`<circle cx="${x+.5}" cy="${y+.5}" r=".36"/>`}));return `<svg class="${cls}" viewBox="0 0 ${w} ${h}" fill="currentColor" aria-hidden="true">${c}</svg>`};
 /* bibliographie non exhaustive */
-const BOOKS=[{k:'b-spiritualites',t:'Spiritualités radicales',a:'Yuna Visentin, éditions divergences'},{k:'b-rester-barbare',t:'Rester barbare',a:'Louisa Yousfi, La fabrique éditions'},{k:'b-grande-methode',t:'La grande méthode',a:'Louisa Yousfi, La fabrique éditions'}];
+const BOOKS=[{k:'b-spiritualites',t:'Spiritualités radicales',a:'Yuna Visentin, éditions divergences'},{k:'b-rester-barbare',t:'Rester barbare',a:'Louisa Yousfi, La fabrique éditions'},{k:'b-grande-methode',t:'La grande méthode',a:'Louisa Yousfi, La fabrique éditions'},{k:'b-femme-rachid',t:'Une femme nommée Rachid',a:'Fatna El Bouih, Fennec'},{k:'b-apres-colonialisme',t:'Après le colonialisme',a:'Arjun Appadurai, Payot'},{k:'b-bord-des-mondes',t:'Au bord des mondes',a:'Mohamed Amer Meziane, Vues de l’Esprit'},{k:'b-manifeste-afro',t:'Le manifeste afro-décolonial',a:'Norman Ajari, Seuil'}];
 const views={
   'home':()=>`<div class="home"><canvas id="charm" role="img" aria-label="Julia Ben Moussa, signature et breloques"></canvas></div>`,
   'projets':()=>grid(),
