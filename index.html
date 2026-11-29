@@ -290,8 +290,8 @@ input,textarea{cursor:text}
 const Charm=(()=>{
 let cv,ctx,layer,raf=0,W=0,H=0,dpr=1,s=1,ox=0,oy=0,t=0,g=3.2,ropes=[],pend,pendL,drops=[],charms=[],anchor=[0,0],mouse={x:-1e4,y:-1e4,vx:0,vy:0},still=false,ro;
 let open=false,beads=[],key=null,drag=null,grab=null,floorY=600;
-const MED=new Image();MED.src='img/lock.png';
-const KEY=new Image();KEY.src='img/key.png';
+const MED=new Image();MED.src='img/lock.webp';
+const KEY=new Image();KEY.src='img/key.webp';
 let KL=128,KW=44,KG=17;/* key length, width, grip offset from the bow top (design units) */
 const lo=document.createElement('canvas'),lc=lo.getContext('2d',{willReadFrequently:true});
 const kc=document.createElement('canvas'),kx=kc.getContext('2d',{willReadFrequently:true});
@@ -522,7 +522,7 @@ const stitch=cv=>{if(cv.dataset.done)return;const card=cv.closest('.card');const
   cv.dataset.done=1};
 const stitchAll=()=>{const go=()=>V.querySelectorAll('.card .ttl canvas').forEach(stitch);(document.fonts?document.fonts.load('70px Script'):Promise.resolve()).then(go,go)};
 const grid=()=>`<div class="viewsw" role="group" aria-label="Affichage"><button data-mode="images" aria-pressed="${gridMode==='images'}" aria-label="Images" title="Images"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="1" y="1" width="8" height="8"/><rect x="11" y="1" width="8" height="8"/><rect x="1" y="11" width="8" height="8"/><rect x="11" y="11" width="8" height="8"/></svg></button><button data-mode="titres" aria-pressed="${gridMode==='titres'}" aria-label="Titres" title="Titres"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="1" y="3" width="18" height="2"/><rect x="1" y="9" width="18" height="2"/><rect x="1" y="15" width="18" height="2"/></svg></button></div>`+(gridMode==='images'
-  ?`<div class="grid">${P.map(p=>`<div class="card" data-id="${p.id}"><img loading="lazy" src="${src(p.img[0][0])}" alt="${esc(p.img[0][1])}"><a class="ttl" href="#${p.id}"><b>${p.t}</b><i>${esc(p.y)}</i></a></div>`).join('')}</div>`
+  ?`<div class="grid">${P.map(p=>`<div class="card" data-id="${p.id}"><img loading="lazy" src="img/t/i-${p.img[0][0]}.jpg" alt="${esc(p.img[0][1])}"><a class="ttl" href="#${p.id}"><b>${p.t}</b><i>${esc(p.y)}</i></a></div>`).join('')}</div>`
   :`<ul class="names">${P.map(p=>`<li><a href="#${p.id}">${p.t}<span>${esc(p.y)}</span></a></li>`).join('')}</ul>`);
 V.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const touch=matchMedia('(hover:none)').matches;
   if(c.classList.contains('book')){if(touch){V.querySelectorAll('.card.on').forEach(x=>x!==c&&x.classList.remove('on'));c.classList.toggle('on')}return}
@@ -566,7 +566,7 @@ const ABOUT=`<div class="about">
 /* a short chain with the medal hangs from the active menu item, drawn in the same dot grid as the home rosary */
 const Dangle=(()=>{
   const cv=document.getElementById('dangle'),ctx=cv.getContext('2d'),lo=document.createElement('canvas'),lc=lo.getContext('2d',{willReadFrequently:true});
-  const MED=new Image();MED.src='img/lock.png';
+  const MED=new Image();MED.src='img/lock.webp';
   const CW=280,CH=300,AX=70,G=2.2;let raf=0,t=0,P=[],rest=[],M=1,HX=AX,mouse={x:-1e4,y:-1e4,vx:0,vy:0},on=false,key='';
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   /* from the end of the word, a short drape to a hook just clear of the menu column, then the hanging tail */
@@ -617,7 +617,7 @@ async function saveFile(h,note){const name=h.split('/').pop();
 
 /* CV chooser */
 /* the CV drawer opens behind a lace curtain: pull it aside and hook it to reach the files */
-const Curtain=box=>{const TEX=new Image();TEX.src='img/curtain.png';
+const Curtain=box=>{const TEX=new Image();TEX.src='img/curtain.webp';
   const cv=document.createElement('canvas');cv.className='curtain';cv.setAttribute('aria-hidden','true');box.appendChild(cv);const ctx=cv.getContext('2d');
   const lo=document.createElement('canvas'),lc=lo.getContext('2d',{willReadFrequently:true});const G=2.2,C=15,RW=21;
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -690,10 +690,10 @@ const DL=(()=>{const el=document.createElement('div');el.className='dl';el.setAt
    On a phone they sit whole at the bottom of the page, both ends visible, and do not lengthen. They sway, the cursor brushes them, a short click downloads */
 const Ribbons=(()=>{
   const lo=document.createElement('canvas'),lc=lo.getContext('2d',{willReadFrequently:true});
-  const LACE=new Image();LACE.src='img/lace.png';
+  const LACE=new Image();LACE.src='img/lace.webp';
   /* Julia's Instagram: replace with her profile address */
   const IG='https://www.instagram.com/';
-  const FLW=58,FLM=(()=>{const m=document.createElement('canvas'),R0='......##...##......|....#####.#####....|....#####.#####....|.....####.####.....|.##..####.####..##.|.####.........####.|#####...#.#...#####|#####..#...#..#####|.####.#.....#.####.|.........#.........|.####.#.....#.####.|#####..#...#..#####|#####...#.#...#####|.####.........####.|.##..####.####..##.|.....####.####.....|....#####.#####....|....#####.#####....|......##...##......'.split('|');m.width=m.height=R0.length*4;const c=m.getContext('2d');c.fillStyle='#000';R0.forEach((r,y)=>[...r].forEach((v,x)=>{if(v==='#'){c.beginPath();c.arc(x*4+2,y*4+2,1.7,0,7);c.fill()}}));return m})();const KEY=new Image();KEY.src='img/key.png';
+  const FLW=58,FLM=(()=>{const m=document.createElement('canvas'),R0='......##...##......|....#####.#####....|....#####.#####....|.....####.####.....|.##..####.####..##.|.####.........####.|#####...#.#...#####|#####..#...#..#####|.####.#.....#.####.|.........#.........|.####.#.....#.####.|#####..#...#..#####|#####...#.#...#####|.####.........####.|.##..####.####..##.|.....####.####.....|....#####.#####....|....#####.#####....|......##...##......'.split('|');m.width=m.height=R0.length*4;const c=m.getContext('2d');c.fillStyle='#000';R0.forEach((r,y)=>[...r].forEach((v,x)=>{if(v==='#'){c.beginPath();c.arc(x*4+2,y*4+2,1.7,0,7);c.fill()}}));return m})();const KEY=new Image();KEY.src='img/key.webp';
   let cv,ctx,tip,raf=0,on=false,t=0,W=0,H=0,d=1,R=[],hot=-1,drag=null,down=null,phone=false,floor=0,mouse={x:-1e4,y:-1e4,vx:0,vy:0};const G=2.4,KW=74;
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const keyH=()=>KEY.naturalWidth?KW*KEY.naturalHeight/KEY.naturalWidth:216;
@@ -789,7 +789,7 @@ const Expo={init(){const room=V.querySelector('.expo');if(!room)return;const key
 /* bibliographie: a shell and a small book hang on chains; the book's tassel threads move */
 const Hang=(()=>{
   const lo=document.createElement('canvas'),lc=lo.getContext('2d',{willReadFrequently:true});const G=2;
-  const IM={shell:new Image(),book:new Image()};IM.shell.src='img/ch-shell.png';IM.book.src='img/ch-book.png';
+  const IM={shell:new Image(),book:new Image()};IM.shell.src='img/ch-shell.webp';IM.book.src='img/ch-book.webp';
   /* where each picture hangs from, and where the tassel leaves the book (fractions of the picture) */
   const SPEC={shell:{h:175,ax:.69,ay:.06},book:{h:165,ax:.58,ay:.03,tx:.665,ty:.99}};
   let cv,ctx,raf=0,on=false,t=0,W=0,H=0,d=1,R=[],T=[],drag=null,mouse={x:-1e4,y:-1e4,vx:0,vy:0};
@@ -838,13 +838,13 @@ const Hang=(()=>{
     stop(){on=false;cancelAnimationFrame(raf);drag=null}};
 })();
 /* atelier: the room, then each table, then the works that live there */
-const ATS={room:{img:'img/at-room.png',alt:'L’atelier : une table de tricot à gauche, une petite table ronde devant la fenêtre, une table de bougies à droite',spots:[
+const ATS={room:{img:'img/at-room.webp',alt:'L’atelier : une table de tricot à gauche, une petite table ronde devant la fenêtre, une table de bougies à droite',spots:[
     {t:'La petite table',x:58.3,y:71,go:'petite'},{t:'La table aux bougies',x:88,y:66,go:'bougies'},{t:'La machine à tricoter',x:20,y:66,go:'machine'}]},
-  petite:{img:'img/at-petite-table.png',alt:'La petite table ronde, nappe de dentelle, cadenas en céramique et chaussons blancs',spots:[
+  petite:{img:'img/at-petite-table.webp',alt:'La petite table ronde, nappe de dentelle, cadenas en céramique et chaussons blancs',spots:[
     {t:'Les cadenas',x:41.7,y:47,k:['036-057','036-058']},{t:'Les chaussons',x:65,y:38,k:['034-053','034-054']},{t:'La nappe',x:51.7,y:80,k:['039-064','040-065']}]},
-  bougies:{img:'img/at-bougies.png',alt:'Une table couverte d’un drap blanc et de bougies',spots:[
+  bougies:{img:'img/at-bougies.webp',alt:'Une table couverte d’un drap blanc et de bougies',spots:[
     {t:'Les bougies',x:58.3,y:36,k:['031-049','031-050','032-051','033-052']},{t:'Le drap',x:50,y:69,k:['035-055','035-056']}]},
-  machine:{img:'img/at-machine.png',alt:'La machine à tricoter sur une table drapée, des bobines de fil et une étagère de tissus',spots:[
+  machine:{img:'img/at-machine.webp',alt:'La machine à tricoter sur une table drapée, des bobines de fil et une étagère de tissus',spots:[
     {t:'La machine',x:50,y:47,k:['037-059','037-060']},{t:'Le tricot',x:54,y:61,k:['038-061','038-062','038-063']},{t:'L’étagère',x:72.5,y:19,k:['035-055','035-056']}]}};
 const spots=sc=>ATS[sc].spots.map((p,j)=>`<button type="button" class="spot" style="left:${p.x}%;top:${p.y}%" ${p.go?`data-go="${p.go}"`:`data-k="${j}"`} aria-label="${p.t}${p.k?`, ${p.k.length} photo${p.k.length>1?'s':''}`:''}"><span class="pt" aria-hidden="true"></span><span class="lbl">${p.t}</span></button>`).join('');
 const atScene=(room,sc,from)=>{const img=room.querySelector('.bg');room.style.setProperty('--ox',(from?from.x:50)+'%');room.style.setProperty('--oy',(from?from.y:50)+'%');room.classList.add('leaving');
@@ -854,18 +854,18 @@ const views={
   'home':()=>`<div class="home"><canvas id="charm" role="img" aria-label="Julia Ben Moussa, signature et breloques"></canvas></div>`,
   'projets':()=>grid(),
   'a-propos':()=>ABOUT,
-  'expositions':()=>`<div class="roomwrap"><div class="room expo"><img class="bg" src="img/atelier-room.png" alt="Une pièce boisée avec une cheminée, fermée par un cadenas">
-    <img class="lockx" src="img/lock-dots.png" alt="" aria-hidden="true">
-    <button class="keyx" type="button" aria-label="Clé : glisser jusqu’au cadenas de la cheminée, ou appuyer sur Entrée pour ouvrir"><img src="img/key-dots.png" alt=""></button>
+  'expositions':()=>`<div class="roomwrap"><div class="room expo"><img class="bg" src="img/atelier-room.webp" alt="Une pièce boisée avec une cheminée, fermée par un cadenas">
+    <img class="lockx" src="img/lock-dots.webp" alt="" aria-hidden="true">
+    <button class="keyx" type="button" aria-label="Clé : glisser jusqu’au cadenas de la cheminée, ou appuyer sur Entrée pour ouvrir"><img src="img/key-dots.webp" alt=""></button>
     <div class="expo-msg" aria-live="polite"><b>Expositions</b><span class="mono">Site en construction</span><button type="button" class="mono reclose">Refermer la cheminée</button></div>
   </div></div><p class="mono room-note">Prenez la clé et ouvrez la cheminée.</p>`,
-  'bibliographie':()=>`<div class="about bib"><div class="bibcol"><div class="grid books">${BOOKS.map(b=>`<div class="card book" tabindex="0"><img loading="lazy" src="img/${b.k}.png" alt="${esc(b.t)}, ${esc(b.a)}"><span class="ttl"><b>${esc(b.t)}</b><i>${esc(b.a)}</i></span></div>`).join('')}</div></div><div class="art"><canvas id="charms2" aria-hidden="true"></canvas></div></div>`,
+  'bibliographie':()=>`<div class="about bib"><div class="bibcol"><div class="grid books">${BOOKS.map(b=>`<div class="card book" tabindex="0"><img loading="lazy" src="img/${b.k}.webp" alt="${esc(b.t)}, ${esc(b.a)}"><span class="ttl"><b>${esc(b.t)}</b><i>${esc(b.a)}</i></span></div>`).join('')}</div></div><div class="art"><canvas id="charms2" aria-hidden="true"></canvas></div></div>`,
   'atelier':()=>`<button type="button" class="back mono" hidden>← L’atelier</button><div class="roomwrap"><div class="room at" data-scene="room"><img class="bg" src="${ATS.room.img}" alt="${ATS.room.alt}"><div class="spots">${spots('room')}</div></div></div>
     <p class="mono room-note at-note">Cliquez sur les tables, puis sur ce qui s’y trouve. <button type="button" class="linkbtn mono" data-all>Toutes les photos</button> · Photographies en partie © Toscane Thieffry</p>`,
   'contact':()=>`<div class="page"><p class="lnote">Pour une invitation, une exposition, une collaboration ou simplement une question, vous pouvez m’écrire ici.</p>
     <form class="cform post" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
       <input type="hidden" name="form-name" value="contact"><p class="hp"><label>Ne pas remplir <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-      <img class="lay b" src="img/env2-back.png" alt="">
+      <img class="lay b" src="img/env2-back.webp" alt="">
       <div class="pw"><div class="paper">
         <label class="fld" for="cf-nom"><span>Nom</span><input id="cf-nom" name="nom" autocomplete="name" required></label>
         <label class="fld" for="cf-mail"><span>E-mail</span><input id="cf-mail" name="email" type="email" autocomplete="email" required></label>
@@ -873,7 +873,7 @@ const views={
         <label class="fld msgf" for="cf-msg"><span>Message</span><textarea id="cf-msg" name="message" required></textarea></label>
         <div class="room"></div>
       </div></div>
-      <img class="lay f" src="img/env2-front.png" alt="">
+      <img class="lay f" src="img/env2-front.webp" alt="">
       <button class="send" type="submit">Envoyer</button>
       <p class="after msg" aria-live="polite"></p>
     </form></div>`
