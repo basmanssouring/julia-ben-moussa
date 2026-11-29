@@ -187,7 +187,7 @@ main{margin-left:max(24vw,230px);padding:16px 18px 60px 0;position:relative}
 .room{position:relative;margin:10px 0 0 -14vw;max-width:calc(100% + 14vw)}
 .room img{display:block;width:100%;height:auto;user-select:none}
 .room-note{margin-top:8px}
-@media (min-width:761px){.room.at{max-width:min(calc(100% + 14vw),calc((100vh - 96px) * 1.339))}}
+@media (min-width:761px){.room.at{margin:10px auto 0;max-width:min(100%,calc((100vh - 96px) * 1.339))}.room-note.at-note{text-align:center}}
 .room.at .bg{transition:opacity .3s,transform .32s;transform-origin:var(--ox,50%) var(--oy,50%)}
 .room.at.leaving .bg{opacity:0;transform:scale(1.08)}
 .room.at.leaving .spots{opacity:0}
@@ -861,7 +861,7 @@ const views={
   </div></div><p class="mono room-note">Prenez la clé et ouvrez la cheminée.</p>`,
   'bibliographie':()=>`<div class="about bib"><div class="bibcol"><div class="grid books">${BOOKS.map(b=>`<div class="card book" tabindex="0"><img loading="lazy" src="img/${b.k}.png" alt="${esc(b.t)}, ${esc(b.a)}"><span class="ttl"><b>${esc(b.t)}</b><i>${esc(b.a)}</i></span></div>`).join('')}</div></div><div class="art"><canvas id="charms2" aria-hidden="true"></canvas></div></div>`,
   'atelier':()=>`<button type="button" class="back mono" hidden>← L’atelier</button><div class="roomwrap"><div class="room at" data-scene="room"><img class="bg" src="${ATS.room.img}" alt="${ATS.room.alt}"><div class="spots">${spots('room')}</div></div></div>
-    <p class="mono room-note">Cliquez sur les tables, puis sur ce qui s’y trouve. <button type="button" class="linkbtn mono" data-all>Toutes les photos</button> · Photographies en partie © Toscane Thieffry</p>`,
+    <p class="mono room-note at-note">Cliquez sur les tables, puis sur ce qui s’y trouve. <button type="button" class="linkbtn mono" data-all>Toutes les photos</button> · Photographies en partie © Toscane Thieffry</p>`,
   'contact':()=>`<div class="page"><p class="lnote">Pour une invitation, une exposition, une collaboration ou simplement une question, vous pouvez m’écrire ici.</p>
     <form class="cform post" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
       <input type="hidden" name="form-name" value="contact"><p class="hp"><label>Ne pas remplir <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
