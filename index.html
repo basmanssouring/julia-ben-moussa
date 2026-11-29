@@ -187,6 +187,7 @@ main{margin-left:max(24vw,230px);padding:16px 18px 60px 0;position:relative}
 .room{position:relative;margin:10px 0 0 -14vw;max-width:calc(100% + 14vw)}
 .room img{display:block;width:100%;height:auto;user-select:none}
 .room-note{margin-top:8px}
+@media (min-width:761px){.room.at{max-width:min(calc(100% + 14vw),calc((100vh - 96px) * 1.339))}}
 .room.at .bg{transition:opacity .3s,transform .32s;transform-origin:var(--ox,50%) var(--oy,50%)}
 .room.at.leaving .bg{opacity:0;transform:scale(1.08)}
 .room.at.leaving .spots{opacity:0}
